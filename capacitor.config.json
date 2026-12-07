@@ -2,7 +2,7 @@
   "appId": "com.gyroryder.app",
   "appName": "GyroRider Speed",
   "webDir": "dist",
-  "backgroundColor": "#eaf3fb",
+  "backgroundColor": "#FFFFFF",
   "server": {
     "androidScheme": "https",
     "iosScheme": "https"

@@ -195,7 +195,7 @@ button { font: inherit; color: inherit; }
 
 /* info */
 .steps { display: grid; gap: .65rem; margin-top: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
-.step { border: 1px solid var(--line); background: var(--surface); border-radius: 1.75rem; padding: 1rem; min-width: 0; }
+.step { border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) var(--ui-opacity), transparent); border-radius: 1.75rem; padding: 1rem; min-width: 0; }
 .step-top { display: flex; justify-content: space-between; align-items: center; }
 .ico { width: 2.5rem; height: 2.5rem; border-radius: 50%; display: grid; place-items: center;
   background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary-ink); }
@@ -204,7 +204,7 @@ button { font: inherit; color: inherit; }
 .step h2, .note h2 { font-size: 1rem; line-height: 1.2; margin-top: .7rem; }
 .step p, .note p { font-size: .8125rem; color: var(--muted); line-height: 1.4; margin-top: .3rem; }
 .notes { display: grid; gap: .65rem; margin-top: .65rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
-.note { border: 1px solid var(--line); background: var(--surface); border-radius: 1.75rem; padding: 1rem; min-width: 0; }
+.note { border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) var(--ui-opacity), transparent); border-radius: 1.75rem; padding: 1rem; min-width: 0; }
 .note.safe { border-color: color-mix(in srgb, var(--peach) 35%, transparent); background: color-mix(in srgb, var(--peach) 9%, var(--surface)); }
 .note h2 { display: flex; align-items: center; gap: .5rem; margin-top: 0; }
 .note h2 svg { width: 1.1rem; height: 1.1rem; flex: none; }
@@ -238,6 +238,9 @@ h1 { white-space: nowrap; }
 .lv-import, .lv-reset { padding: .35rem .7rem; font-size: .8rem; }
 .lv-file { display: none; }
 .top{position:relative !important;top:auto !important}
+
+/* Infos : cartes translucides comme les autres panneaux */
+.step{background: color-mix(in srgb, var(--surface) var(--ui-opacity), transparent) !important}
 </style>
 </head>
 <body><div id="splash" aria-hidden="true"><svg viewBox="0 0 64 64" width="120" height="120" fill="none" stroke-linecap="round"><path d="M8 40 A24 24 0 1 1 56 40" stroke="#CDD3DC" stroke-width="4"/><path d="M8 40 A24 24 0 0 1 40 17" stroke="#F5A524" stroke-width="4"/><path d="M32 40 L44 26" stroke="#F5A524" stroke-width="3.2"/><circle cx="32" cy="40" r="3.5" fill="#F5A524"/></svg></div>
