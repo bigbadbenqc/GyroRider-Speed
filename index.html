@@ -217,22 +217,30 @@ button { font: inherit; color: inherit; }
   .g-prog { transition: none; }
   .gps[data-s="searching"] .gps-dot { animation: none; }
 }
-.swatches{display:flex;flex-wrap:wrap;gap:.75rem;padding:.2rem 0}.swatch{width:2.7rem;height:2.7rem;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer;position:relative}.swatch.on{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--fg)}.swatch.on::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;font-weight:800;color:#10263b}.swatch .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style>
+.swatches{display:flex;flex-wrap:wrap;gap:.75rem;padding:.2rem 0}.swatch{width:2.7rem;height:2.7rem;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer;position:relative}.swatch.on{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--fg)}.swatch.on::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;font-weight:800;color:#10263b}.swatch .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}.hubrow{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);padding:18px;color:var(--fg);font:inherit;cursor:pointer}
+.hubrow:last-child{border-bottom:none}
+.hubrow span{font-weight:600;font-size:16px}
+.hubrow small{color:var(--muted);font-size:13px}
+.subpage[hidden]{display:none}
+.gauge-wrap .digital{display:none;flex-direction:column;align-items:center;justify-content:center;min-height:200px;text-align:center}
+.gauge-wrap.digital-mode .digital{display:flex}
+.gauge-wrap.digital-mode #gauge{display:none}
+.digital #dNum{font-size:clamp(96px,30vw,150px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1;color:var(--fg)}
+.digital #dUnit{color:var(--muted);font-size:18px;letter-spacing:.08em}
+.gear{width:2.6rem;height:2.6rem;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.gear svg{width:1.25rem;height:1.25rem}
+</style>
 </head>
 <body>
 
 <div class="app">
   <header class="top">
     <div class="brand">
-      <span class="logo"><img src="logo.png" alt="" width="58" height="58"></span>
+      <span class="logo"><svg class="logo" viewBox="0 0 64 64" fill="none" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M8 40 A24 24 0 1 1 56 40" stroke="#CDD3DC" stroke-width="4"/><path d="M8 40 A24 24 0 0 1 40 17" stroke="#F5A524" stroke-width="4"/><path d="M32 40 L44 26" stroke="#F5A524" stroke-width="3.2"/><circle cx="32" cy="40" r="3.5" fill="#F5A524"/></svg></span>
       <span>GyroRider Speed</span>
     </div>
     <button class="lang" id="lang" type="button" aria-label="Langue / Language">EN</button>
-    <nav class="tabs" data-active="speedo" role="tablist">
-      <button class="tab" role="tab" type="button" data-view="speedo" data-i18n-aria="nav.speedo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg><span class="tab-label" data-i18n="nav.speedo"></span></button>
-      <button class="tab" role="tab" type="button" data-view="settings" data-i18n-aria="nav.settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span class="tab-label" data-i18n="nav.settings"></span></button>
-      <button class="tab" role="tab" type="button" data-view="info" data-i18n-aria="nav.info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span class="tab-label" data-i18n="nav.info"></span></button>
-    </nav>
+    <button class="gear" id="gearBtn" type="button" aria-label="Réglages" data-i18n-aria="nav.settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </header>
 
   <main>
@@ -245,6 +253,7 @@ button { font: inherit; color: inherit; }
             <button class="gps-retry" id="gpsRetry" type="button" data-i18n="gps.retry" hidden></button>
           </div>
           <svg id="gauge" viewBox="0 0 300 250" role="img"></svg>
+          <div class="digital" aria-live="off"><span id="dNum">0</span><small id="dUnit">km/h</small></div>
         </div>
         <div class="stats">
           <div class="stat"><span data-i18n="speedo.max"></span><b id="stMax">0</b></div>
@@ -267,14 +276,27 @@ button { font: inherit; color: inherit; }
     <!-- SETTINGS -->
     <section class="view" id="view-settings" hidden>
       <h1 data-i18n="settings.title"></h1>
-      <div class="panel block">
+      <button id="speedBackTop" class="btn back" type="button" data-view="speedo" data-i18n="setup.back"></button>
+      <div id="settingsHub" class="panel block hub">
+        <button class="hubrow" type="button" data-sub-open="meter"><span data-i18n="hub.meter"></span><small data-i18n="hub.meter.hint"></small></button>
+        <button class="hubrow" type="button" data-sub-open="alerts"><span data-i18n="hub.alerts"></span><small data-i18n="hub.alerts.hint"></small></button>
+        <button class="hubrow" type="button" data-sub-open="info"><span data-i18n="hub.info"></span><small data-i18n="hub.info.hint"></small></button>
+        <button class="hubrow" type="button" data-sub-open="appearance"><span data-i18n="hub.appearance"></span><small data-i18n="hub.appearance.hint"></small></button>
+      </div>
+      <div class="subpage" data-sub="meter" hidden>
+        <button class="btn back" type="button" data-back data-i18n="set.back"></button>
+        <div class="panel block">
         <h2 data-i18n="set.meter"></h2>
         <div class="row">
           <div><label for="optWake" data-i18n="set.wake"></label><small data-i18n="set.wake.hint"></small><small id="wakeNote" style="color:var(--danger)" hidden></small></div>
           <span class="switch"><input type="checkbox" id="optWake"></span>
         </div>
+        <div class="row stack"><label data-i18n="set.display"></label><div class="seg" id="displaySwitch" role="group"><button type="button" data-display="gauge" aria-pressed="true" data-i18n="set.display.gauge"></button><button type="button" data-display="digital" aria-pressed="false" data-i18n="set.display.digital"></button></div></div>
       </div>
-      <div class="panel block" id="speedAlertPanel">
+      </div>
+      <div class="subpage" data-sub="alerts" hidden>
+        <button class="btn back" type="button" data-back data-i18n="set.back"></button>
+        <div class="panel block" id="speedAlertPanel">
         <h2 data-i18n="alert.title"></h2>
         <p class="sub" data-i18n="alert.hint"></p>
         <div class="row"><label for="alertEnabled" data-i18n="alert.enabled"></label><span class="switch"><input type="checkbox" id="alertEnabled" checked></span></div>
@@ -289,7 +311,10 @@ button { font: inherit; color: inherit; }
         <div class="row"><button class="btn primary" id="alertSave" type="button" data-i18n="alert.save"></button><button class="btn" id="alertDelete" type="button" data-i18n="alert.delete"></button></div>
         <p class="tip" id="alertStatus" role="status" aria-live="polite"></p>
       </div>
-      <div class="panel block appearance-panel">
+      </div>
+      <div class="subpage" data-sub="appearance" hidden>
+        <button class="btn back" type="button" data-back data-i18n="set.back"></button>
+        <div class="panel block appearance-panel">
         <h2 data-i18n="set.appearanceTitle"></h2>
         <div class="row stack"><label id="bgPresetLabel" data-i18n="set.background"></label>
           <div id="bgPreset" class="swatches" role="radiogroup" aria-labelledby="bgPresetLabel"><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="default"><span class="sr" data-i18n="set.bgDefault"></span></button><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="pink"><span class="sr" data-i18n="set.bgPink"></span></button><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="mint"><span class="sr" data-i18n="set.bgMint"></span></button><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="lavender"><span class="sr" data-i18n="set.bgLavender"></span></button><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="peach"><span class="sr" data-i18n="set.bgPeach"></span></button><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="yellow"><span class="sr" data-i18n="set.bgYellow"></span></button><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="sky"><span class="sr" data-i18n="set.bgSky"></span></button></div>
@@ -297,11 +322,10 @@ button { font: inherit; color: inherit; }
         <div class="row stack"><label for="bgImage" data-i18n="set.bgUpload"></label><input type="file" id="bgImage" accept="image/*"><button class="btn" id="bgImageRemove" type="button" data-i18n="set.bgRemove"></button><small data-i18n="set.bgUploadHint"></small></div>
         <div class="row stack"><label for="uiOpacity"><span data-i18n="set.transparency"></span> <b id="uiOpacityValue">92%</b></label><input type="range" id="uiOpacity" min="35" max="100" step="1" value="92"><small data-i18n="set.transparencyHint"></small></div>
       </div>
-    </section>
-
-    <!-- INFO -->
-    <section class="view" id="view-info" hidden>
-      <p class="kicker" data-i18n="setup.kicker"></p>
+      </div>
+          <div class="subpage" data-sub="info" hidden>
+        <button class="btn back" type="button" data-back data-i18n="set.back"></button>
+        <p class="kicker" data-i18n="setup.kicker"></p>
       <h1 data-i18n="setup.title"></h1>
       <p class="sub" data-i18n="setup.subtitle"></p>
 
@@ -335,7 +359,9 @@ button { font: inherit; color: inherit; }
           <button class="btn primary" type="button" data-view="speedo" data-i18n="setup.back"></button>
         </div>
       </div>
+      </div>
     </section>
+
   </main>
 </div>
 
@@ -363,7 +389,7 @@ button { font: inherit; color: inherit; }
       'speedo.chartStart': 'Départ', 'speedo.chartNow': 'Maintenant', 'speedo.chartWait': 'En attente des données GPS…', 'speedo.chartAria': 'Graphique de vitesse',
       'gps.idle': 'GPS en pause', 'gps.searching': 'Recherche du signal GPS…', 'gps.active': 'GPS actif · ±{n} m', 'gps.weak': 'Signal GPS faible · ±{n} m',
       'gps.denied': 'Localisation refusée. Autorise-la dans les réglages du téléphone.', 'gps.unsupported': 'GPS indisponible sur cet appareil.', 'gps.retry': 'Réessayer',
-      'set.meter': 'Compteur', 'set.wake': 'Garder l’écran allumé', 'set.wake.hint': 'Empêche la mise en veille lorsque l’appareil le permet.',
+      'set.meter': 'Compteur', 'set.display': 'Affichage', 'set.display.gauge': 'Jauge', 'set.display.digital': 'Numérique', 'set.back': 'Retour', 'hub.info': 'Infos', 'hub.info.hint': 'Version et aide', 'hub.meter': 'Compteur', 'hub.meter.hint': 'Écran allumé, unités', 'hub.alerts': 'Alertes', 'hub.alerts.hint': 'Profils et vitesses d’alerte', 'hub.appearance': 'Apparence', 'hub.appearance.hint': 'Fond, couleurs, transparence', 'set.wake': 'Garder l’écran allumé', 'set.wake.hint': 'Empêche la mise en veille lorsque l’appareil le permet.',
       'set.wake.unsupported': 'Écran toujours allumé non pris en charge', 'set.wake.unavailable': 'Écran toujours allumé indisponible',
       'set.appearanceTitle': 'Apparence', 'set.background': 'Arrière-plan', 'set.bgDefault': 'Bleu doux (défaut)', 'set.bgPink': 'Rose pastel', 'set.bgMint': 'Vert menthe', 'set.bgLavender': 'Lavande', 'set.bgPeach': 'Pêche', 'set.bgYellow': 'Jaune crème', 'set.bgSky': 'Bleu ciel',
       'set.bgUpload': 'Utiliser ma propre image', 'set.bgRemove': 'Retirer mon image', 'set.bgUploadHint': 'Choisis une image de fond.', 'set.imageTooBig': 'Choisis un fichier image valide.', 'set.imageNotSaved': 'Image appliquée, mais trop lourde pour être mémorisée.',
@@ -388,7 +414,7 @@ button { font: inherit; color: inherit; }
       'speedo.chartStart': 'Start', 'speedo.chartNow': 'Now', 'speedo.chartWait': 'Waiting for GPS data…', 'speedo.chartAria': 'Speed graph',
       'gps.idle': 'GPS paused', 'gps.searching': 'Searching for a GPS signal…', 'gps.active': 'GPS active · ±{n} m', 'gps.weak': 'Weak GPS signal · ±{n} m',
       'gps.denied': 'Location denied. Allow it in your phone settings.', 'gps.unsupported': 'GPS is not available on this device.', 'gps.retry': 'Try again',
-      'set.meter': 'Speedometer', 'set.wake': 'Keep screen on', 'set.wake.hint': 'Prevents sleep when the device supports it.',
+      'set.meter': 'Speedometer', 'set.display': 'Display', 'set.display.gauge': 'Gauge', 'set.display.digital': 'Digital', 'set.back': 'Back', 'hub.info': 'Info', 'hub.info.hint': 'Version and help', 'hub.meter': 'Speedometer', 'hub.meter.hint': 'Screen on, units', 'hub.alerts': 'Alerts', 'hub.alerts.hint': 'Profiles and speed alerts', 'hub.appearance': 'Appearance', 'hub.appearance.hint': 'Background, colours, transparency', 'set.wake': 'Keep screen on', 'set.wake.hint': 'Prevents sleep when the device supports it.',
       'set.wake.unsupported': 'Keep-awake is not supported', 'set.wake.unavailable': 'Screen wake lock unavailable',
       'set.appearanceTitle': 'Appearance', 'set.background': 'Background', 'set.bgDefault': 'Soft blue (default)', 'set.bgPink': 'Pastel pink', 'set.bgMint': 'Mint green', 'set.bgLavender': 'Lavender', 'set.bgPeach': 'Peach', 'set.bgYellow': 'Cream yellow', 'set.bgSky': 'Sky blue',
       'set.bgUpload': 'Use my own image', 'set.bgRemove': 'Remove my image', 'set.bgUploadHint': 'Choose a background image.', 'set.imageTooBig': 'Choose a valid image file.', 'set.imageNotSaved': 'Image applied, but too large to be remembered.',
@@ -422,7 +448,7 @@ button { font: inherit; color: inherit; }
 
   /* ---------- views ---------- */
   var view = 'speedo';
-  var VIEWS = ['speedo', 'settings', 'info'];
+  var VIEWS = ['speedo', 'settings'];
   function showView(name) {
     if (VIEWS.indexOf(name) < 0) return;
     view = name;
@@ -620,6 +646,7 @@ button { font: inherit; color: inherit; }
     if (prog) { prog.style.strokeDasharray = pct.toFixed(1) + ' 100'; prog.style.opacity = pct < 0.5 ? 0 : 1; prog.classList.toggle('hot', pct > 85); }
     $('#gNum').textContent = Math.round(v);
     $('#gUnit').textContent = unit === 'kmh' ? 'KM/H' : 'MPH';
+    var dn = document.getElementById('dNum'); if (dn) { dn.textContent = Math.round(v); document.getElementById('dUnit').textContent = unit === 'kmh' ? 'km/h' : 'mph'; }
     svg.setAttribute('aria-label', Math.round(v) + (unit === 'kmh' ? ' km/h' : ' mph'));
     renderStats();
     renderGps();
@@ -759,6 +786,45 @@ button { font: inherit; color: inherit; }
   });
   renderProfileSelect();
   if (activeProfile()) loadActiveProfile(); else { writeLevels(DEFAULT_LEVELS); updateAlertStatus(); }
+
+  /* ---------- réglages (engrenage) ---------- */
+  var gearBtn = document.getElementById('gearBtn');
+  if (gearBtn) gearBtn.addEventListener('click', function () {
+    document.querySelectorAll('.subpage').forEach(function (p) { p.hidden = true; });
+    var hub = document.getElementById('settingsHub'); if (hub) hub.hidden = false;
+    var top = document.getElementById('speedBackTop'); if (top) top.hidden = false;
+    showView('settings');
+  });
+  /* ---------- settings sub-menus ---------- */
+  document.querySelectorAll('[data-sub-open]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var hub=document.getElementById('settingsHub');
+      var sub=document.querySelector('.subpage[data-sub="'+btn.getAttribute('data-sub-open')+'"]');
+      if(!hub||!sub) return;
+      hub.hidden=true; sub.hidden=false; var top=document.getElementById('speedBackTop'); if(top) top.hidden=true; window.scrollTo(0,0);
+    });
+  });
+  document.querySelectorAll('.subpage [data-back]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.subpage').forEach(function(p){ p.hidden=true; });
+      var hub=document.getElementById('settingsHub'); if(hub) hub.hidden=false;
+      var top=document.getElementById('speedBackTop'); if(top) top.hidden=false;
+      window.scrollTo(0,0);
+    });
+  });
+
+  /* ---------- affichage jauge / numérique ---------- */
+  function applyDisplay() {
+    var digital = S.display === 'digital';
+    var w = document.querySelector('.gauge-wrap'); if (w) w.classList.toggle('digital-mode', digital);
+    document.querySelectorAll('#displaySwitch [data-display]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-display') === (digital ? 'digital' : 'gauge')));
+    });
+  }
+  document.querySelectorAll('#displaySwitch [data-display]').forEach(function (b) {
+    b.addEventListener('click', function () { S.display = b.getAttribute('data-display'); saveS(); applyDisplay(); });
+  });
+  applyDisplay();
 
   /* ---------- appearance ---------- */
   var BG_PRESETS = { 'default': ['#F4F5F7', '#FFFFFF', '#E6E9EE', '#DDE1E7', '#1C1F24', '#6B7079', '#F5A524', '#9A5B00'], pink: ['#fff0f5', '#fffafd', '#ffe5ee', '#f1c9d8', '#694255', '#956b7e', '#efb4cc', '#8a4566'], mint: ['#eaf8f1', '#fbfffd', '#ddf2e7', '#bfe2d0', '#2f5948', '#5c8472', '#9dd9bd', '#2e7956'], lavender: ['#f2efff', '#fdfbff', '#e9e3ff', '#d4c9f3', '#4d426e', '#786c9a', '#b9a9ed', '#6650a5'], peach: ['#fff2e8', '#fffdfa', '#ffe5d2', '#f2cfb8', '#704c39', '#9a735b', '#f1bd98', '#9b5b31'], yellow: ['#fff9df', '#fffef7', '#fff1b8', '#eadfae', '#66572d', '#8c7b4b', '#f1d77e', '#80671b'], sky: ['#e9f7ff', '#fbfeff', '#d9f0ff', '#bddff2', '#294f68', '#5c8198', '#9ed5f4', '#276d99'] };
