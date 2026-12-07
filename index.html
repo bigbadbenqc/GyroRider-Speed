@@ -231,6 +231,12 @@ button { font: inherit; color: inherit; }
 .gear svg{width:1.25rem;height:1.25rem}
 #splash{position:fixed;inset:0;background:#FFFFFF;display:flex;align-items:center;justify-content:center;z-index:9999;transition:opacity .35s ease}
 #splash.gone{opacity:0;pointer-events:none}
+.top { flex-wrap: nowrap !important; }
+.top .brand { min-width: 0; flex: 1; }
+.top .brand > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+h1 { white-space: nowrap; }
+.lv-import, .lv-reset { padding: .35rem .7rem; font-size: .8rem; }
+.lv-file { display: none; }
 </style>
 </head>
 <body><div id="splash" aria-hidden="true"><svg viewBox="0 0 64 64" width="120" height="120" fill="none" stroke-linecap="round"><path d="M8 40 A24 24 0 1 1 56 40" stroke="#CDD3DC" stroke-width="4"/><path d="M8 40 A24 24 0 0 1 40 17" stroke="#F5A524" stroke-width="4"/><path d="M32 40 L44 26" stroke="#F5A524" stroke-width="3.2"/><circle cx="32" cy="40" r="3.5" fill="#F5A524"/></svg></div>
@@ -278,12 +284,12 @@ button { font: inherit; color: inherit; }
     <!-- SETTINGS -->
     <section class="view" id="view-settings" hidden>
       <h1 data-i18n="settings.title"></h1>
-      <button id="speedBackTop" class="btn back" type="button" data-view="speedo" data-i18n="setup.back"></button>
+      <button id="speedBackTop" class="btn back" type="button" data-i18n="setup.back"></button>
       <div id="settingsHub" class="panel block hub">
         <button class="hubrow" type="button" data-sub-open="meter"><span data-i18n="hub.meter"></span><small data-i18n="hub.meter.hint"></small></button>
         <button class="hubrow" type="button" data-sub-open="alerts"><span data-i18n="hub.alerts"></span><small data-i18n="hub.alerts.hint"></small></button>
-        <button class="hubrow" type="button" data-sub-open="info"><span data-i18n="hub.info"></span><small data-i18n="hub.info.hint"></small></button>
         <button class="hubrow" type="button" data-sub-open="appearance"><span data-i18n="hub.appearance"></span><small data-i18n="hub.appearance.hint"></small></button>
+        <button class="hubrow" type="button" data-sub-open="info"><span data-i18n="hub.info"></span><small data-i18n="hub.info.hint"></small></button>
       </div>
       <div class="subpage" data-sub="meter" hidden>
         <button class="btn back" type="button" data-back data-i18n="set.back"></button>
@@ -305,10 +311,10 @@ button { font: inherit; color: inherit; }
         <div class="row stack"><label data-i18n="alert.saved"></label><div id="alertProfileCards" class="alert-profile-cards"></div><button class="btn" id="alertNew" type="button" data-i18n="alert.new"></button></div>
         <div class="row stack"><label for="alertName" data-i18n="alert.name"></label><input id="alertName" class="appearance-select" maxlength="28" type="text"></div>
         <div class="row stack"><label data-i18n="alert.levels"></label><div id="alertLevels" class="alert-levels">
-      <div class="alert-level"><span class="lv-n">1</span><div class="lv-main"><label for="alertLv1"><span data-i18n="alert.level"></span> 1</label><small data-i18n="alert.sound1"></small></div><input id="alertLv1" class="appearance-select" type="number" inputmode="numeric" min="5" max="250" step="1" placeholder="—"><span class="alert-unit">km/h</span><button type="button" class="btn lv-test" data-test="1" data-i18n-aria="alert.test" aria-label="Tester">▶</button></div>
-      <div class="alert-level"><span class="lv-n">2</span><div class="lv-main"><label for="alertLv2"><span data-i18n="alert.level"></span> 2</label><small data-i18n="alert.sound2"></small></div><input id="alertLv2" class="appearance-select" type="number" inputmode="numeric" min="5" max="250" step="1" placeholder="—"><span class="alert-unit">km/h</span><button type="button" class="btn lv-test" data-test="2" data-i18n-aria="alert.test" aria-label="Tester">▶</button></div>
-      <div class="alert-level"><span class="lv-n">3</span><div class="lv-main"><label for="alertLv3"><span data-i18n="alert.level"></span> 3</label><small data-i18n="alert.sound3"></small></div><input id="alertLv3" class="appearance-select" type="number" inputmode="numeric" min="5" max="250" step="1" placeholder="—"><span class="alert-unit">km/h</span><button type="button" class="btn lv-test" data-test="3" data-i18n-aria="alert.test" aria-label="Tester">▶</button></div>
-      <div class="alert-level"><span class="lv-n">4</span><div class="lv-main"><label for="alertLv4"><span data-i18n="alert.level"></span> 4</label><small data-i18n="alert.sound4"></small></div><input id="alertLv4" class="appearance-select" type="number" inputmode="numeric" min="5" max="250" step="1" placeholder="—"><span class="alert-unit">km/h</span><button type="button" class="btn lv-test" data-test="4" data-i18n-aria="alert.test" aria-label="Tester">▶</button></div>
+      <div class="alert-level"><span class="lv-n">1</span><div class="lv-main"><label for="alertLv1"><span data-i18n="alert.level"></span> 1</label><small data-i18n="alert.sound1"></small></div><input id="alertLv1" class="appearance-select" type="number" inputmode="numeric" min="5" max="250" step="1" placeholder="—"><span class="alert-unit">km/h</span><button type="button" class="btn lv-import" data-imp="1" data-i18n="alert.import"></button><button type="button" class="btn lv-reset" data-reset="1" data-i18n="alert.importReset" hidden></button><input type="file" class="lv-file" data-file="1" accept="audio/*" hidden><button type="button" class="btn lv-test" data-test="1" data-i18n-aria="alert.test" aria-label="Tester">▶</button></div>
+      <div class="alert-level"><span class="lv-n">2</span><div class="lv-main"><label for="alertLv2"><span data-i18n="alert.level"></span> 2</label><small data-i18n="alert.sound2"></small></div><input id="alertLv2" class="appearance-select" type="number" inputmode="numeric" min="5" max="250" step="1" placeholder="—"><span class="alert-unit">km/h</span><button type="button" class="btn lv-import" data-imp="2" data-i18n="alert.import"></button><button type="button" class="btn lv-reset" data-reset="2" data-i18n="alert.importReset" hidden></button><input type="file" class="lv-file" data-file="2" accept="audio/*" hidden><button type="button" class="btn lv-test" data-test="2" data-i18n-aria="alert.test" aria-label="Tester">▶</button></div>
+      <div class="alert-level"><span class="lv-n">3</span><div class="lv-main"><label for="alertLv3"><span data-i18n="alert.level"></span> 3</label><small data-i18n="alert.sound3"></small></div><input id="alertLv3" class="appearance-select" type="number" inputmode="numeric" min="5" max="250" step="1" placeholder="—"><span class="alert-unit">km/h</span><button type="button" class="btn lv-import" data-imp="3" data-i18n="alert.import"></button><button type="button" class="btn lv-reset" data-reset="3" data-i18n="alert.importReset" hidden></button><input type="file" class="lv-file" data-file="3" accept="audio/*" hidden><button type="button" class="btn lv-test" data-test="3" data-i18n-aria="alert.test" aria-label="Tester">▶</button></div>
+      <div class="alert-level"><span class="lv-n">4</span><div class="lv-main"><label for="alertLv4"><span data-i18n="alert.level"></span> 4</label><small data-i18n="alert.sound4"></small></div><input id="alertLv4" class="appearance-select" type="number" inputmode="numeric" min="5" max="250" step="1" placeholder="—"><span class="alert-unit">km/h</span><button type="button" class="btn lv-import" data-imp="4" data-i18n="alert.import"></button><button type="button" class="btn lv-reset" data-reset="4" data-i18n="alert.importReset" hidden></button><input type="file" class="lv-file" data-file="4" accept="audio/*" hidden><button type="button" class="btn lv-test" data-test="4" data-i18n-aria="alert.test" aria-label="Tester">▶</button></div>
         </div><small data-i18n="alert.levelsHint"></small></div>
         <div class="row"><button class="btn primary" id="alertSave" type="button" data-i18n="alert.save"></button><button class="btn" id="alertDelete" type="button" data-i18n="alert.delete"></button></div>
         <p class="tip" id="alertStatus" role="status" aria-live="polite"></p>
@@ -392,7 +398,7 @@ button { font: inherit; color: inherit; }
       'speedo.chartStart': 'Départ', 'speedo.chartNow': 'Maintenant', 'speedo.chartWait': 'En attente des données GPS…', 'speedo.chartAria': 'Graphique de vitesse',
       'gps.idle': 'GPS en pause', 'gps.searching': 'Recherche du signal GPS…', 'gps.active': 'GPS actif · ±{n} m', 'gps.weak': 'Signal GPS faible · ±{n} m',
       'gps.denied': 'Localisation refusée. Autorise-la dans les réglages du téléphone.', 'gps.unsupported': 'GPS indisponible sur cet appareil.', 'gps.retry': 'Réessayer',
-      'set.meter': 'Compteur', 'set.display': 'Affichage', 'set.display.gauge': 'Jauge', 'set.display.digital': 'Numérique', 'set.back': 'Retour', 'hub.info': 'Infos', 'hub.info.hint': 'Version et aide', 'hub.meter': 'Compteur', 'hub.meter.hint': 'Écran allumé, unités', 'hub.alerts': 'Alertes', 'hub.alerts.hint': 'Profils et vitesses d’alerte', 'hub.appearance': 'Apparence', 'hub.appearance.hint': 'Fond, couleurs, transparence', 'set.wake': 'Garder l’écran allumé', 'set.wake.hint': 'Empêche la mise en veille lorsque l’appareil le permet.',
+      'set.meter': 'Compteur', 'set.display': 'Affichage', 'set.display.gauge': 'Jauge', 'set.display.digital': 'Numérique', 'set.back': 'Retour', 'alert.import': 'Importer', 'alert.importReset': 'Son par défaut', 'alert.tooBig': 'Fichier trop grand (400 Ko max).', 'hub.info': 'Infos', 'hub.info.hint': 'Version et aide', 'hub.meter': 'Compteur', 'hub.meter.hint': 'Écran allumé, unités', 'hub.alerts': 'Alertes', 'hub.alerts.hint': 'Profils et vitesses d’alerte', 'hub.appearance': 'Apparence', 'hub.appearance.hint': 'Fond, couleurs, transparence', 'set.wake': 'Garder l’écran allumé', 'set.wake.hint': 'Empêche la mise en veille lorsque l’appareil le permet.',
       'set.wake.unsupported': 'Écran toujours allumé non pris en charge', 'set.wake.unavailable': 'Écran toujours allumé indisponible',
       'set.appearanceTitle': 'Apparence', 'set.background': 'Arrière-plan', 'set.bgDefault': 'Bleu doux (défaut)', 'set.bgPink': 'Rose pastel', 'set.bgMint': 'Vert menthe', 'set.bgLavender': 'Lavande', 'set.bgPeach': 'Pêche', 'set.bgYellow': 'Jaune crème', 'set.bgSky': 'Bleu ciel',
       'set.bgUpload': 'Utiliser ma propre image', 'set.bgRemove': 'Retirer mon image', 'set.bgUploadHint': 'Choisis une image de fond.', 'set.imageTooBig': 'Choisis un fichier image valide.', 'set.imageNotSaved': 'Image appliquée, mais trop lourde pour être mémorisée.',
@@ -417,7 +423,7 @@ button { font: inherit; color: inherit; }
       'speedo.chartStart': 'Start', 'speedo.chartNow': 'Now', 'speedo.chartWait': 'Waiting for GPS data…', 'speedo.chartAria': 'Speed graph',
       'gps.idle': 'GPS paused', 'gps.searching': 'Searching for a GPS signal…', 'gps.active': 'GPS active · ±{n} m', 'gps.weak': 'Weak GPS signal · ±{n} m',
       'gps.denied': 'Location denied. Allow it in your phone settings.', 'gps.unsupported': 'GPS is not available on this device.', 'gps.retry': 'Try again',
-      'set.meter': 'Speedometer', 'set.display': 'Display', 'set.display.gauge': 'Gauge', 'set.display.digital': 'Digital', 'set.back': 'Back', 'hub.info': 'Info', 'hub.info.hint': 'Version and help', 'hub.meter': 'Speedometer', 'hub.meter.hint': 'Screen on, units', 'hub.alerts': 'Alerts', 'hub.alerts.hint': 'Profiles and speed alerts', 'hub.appearance': 'Appearance', 'hub.appearance.hint': 'Background, colours, transparency', 'set.wake': 'Keep screen on', 'set.wake.hint': 'Prevents sleep when the device supports it.',
+      'set.meter': 'Speedometer', 'set.display': 'Display', 'set.display.gauge': 'Gauge', 'set.display.digital': 'Digital', 'set.back': 'Back', 'alert.import': 'Import', 'alert.importReset': 'Default sound', 'alert.tooBig': 'File too large (400 KB max).', 'hub.info': 'Info', 'hub.info.hint': 'Version and help', 'hub.meter': 'Speedometer', 'hub.meter.hint': 'Screen on, units', 'hub.alerts': 'Alerts', 'hub.alerts.hint': 'Profiles and speed alerts', 'hub.appearance': 'Appearance', 'hub.appearance.hint': 'Background, colours, transparency', 'set.wake': 'Keep screen on', 'set.wake.hint': 'Prevents sleep when the device supports it.',
       'set.wake.unsupported': 'Keep-awake is not supported', 'set.wake.unavailable': 'Screen wake lock unavailable',
       'set.appearanceTitle': 'Appearance', 'set.background': 'Background', 'set.bgDefault': 'Soft blue (default)', 'set.bgPink': 'Pastel pink', 'set.bgMint': 'Mint green', 'set.bgLavender': 'Lavender', 'set.bgPeach': 'Peach', 'set.bgYellow': 'Cream yellow', 'set.bgSky': 'Sky blue',
       'set.bgUpload': 'Use my own image', 'set.bgRemove': 'Remove my image', 'set.bgUploadHint': 'Choose a background image.', 'set.imageTooBig': 'Choose a valid image file.', 'set.imageNotSaved': 'Image applied, but too large to be remembered.',
@@ -467,7 +473,7 @@ button { font: inherit; color: inherit; }
     });
     if (name === 'speedo') { startGps(); renderSpeedo(); }
     else stopGps();
-    try { history.replaceState(null, '', '#' + name); } catch (e) {}
+    
     window.scrollTo(0, 0);
   }
   document.querySelectorAll('.app .tab[data-view]').forEach(function (b) {
@@ -715,7 +721,7 @@ button { font: inherit; color: inherit; }
     if (!p) { activeProfileId = ''; persistProfiles(); writeLevels(DEFAULT_LEVELS); updateAlertStatus(); return; }
     alertName.value = p.name; writeLevels(p.levels); resetAlertState(); updateAlertStatus();
   }
-  function playBeep(kind) {
+  function playBeep(kind) { var cu = getCustom()[String(kind)]; if (cu && cu.data) { try { var au = new Audio(cu.data); au.play(); } catch (e) {} return; }
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) { toast(lang === 'fr' ? 'Son non pris en charge' : 'Sound not supported'); return; }
@@ -789,44 +795,83 @@ button { font: inherit; color: inherit; }
   renderProfileSelect();
   if (activeProfile()) loadActiveProfile(); else { writeLevels(DEFAULT_LEVELS); updateAlertStatus(); }
 
-  /* ---------- réglages (engrenage) ---------- */
-  var gearBtn = document.getElementById('gearBtn');
-  if (gearBtn) gearBtn.addEventListener('click', function () {
-    document.querySelectorAll('.subpage').forEach(function (p) { p.hidden = true; });
-    var hub = document.getElementById('settingsHub'); if (hub) hub.hidden = false;
-    var top = document.getElementById('speedBackTop'); if (top) top.hidden = false;
+  /* ---------- navigation (bouton Retour Android inclus) ---------- */
+  var route = 'speedo';
+  function render(r) {
+    if (r === 'speedo') { showView('speedo'); return; }
+    var inSub = r.indexOf('sub:') === 0, key = inSub ? r.slice(4) : '';
     showView('settings');
+    document.querySelectorAll('.subpage').forEach(function (p) { p.hidden = !(inSub && p.dataset.sub === key); });
+    var hub = document.getElementById('settingsHub'); if (hub) hub.hidden = inSub;
+    var top = document.getElementById('speedBackTop'); if (top) top.hidden = inSub;
+    window.scrollTo(0, 0);
+  }
+  function go(r) {
+    if (r === route) return;
+    route = r;
+    try { history.pushState({ r: r }, ''); } catch (e) {}
+    render(r);
+  }
+  window.addEventListener('popstate', function (e) {
+    route = (e.state && e.state.r) || 'speedo';
+    render(route);
   });
-  /* ---------- settings sub-menus ---------- */
-  document.querySelectorAll('[data-sub-open]').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      var hub=document.getElementById('settingsHub');
-      var sub=document.querySelector('.subpage[data-sub="'+btn.getAttribute('data-sub-open')+'"]');
-      if(!hub||!sub) return;
-      hub.hidden=true; sub.hidden=false; var top=document.getElementById('speedBackTop'); if(top) top.hidden=true; window.scrollTo(0,0);
-    });
-  });
-  document.querySelectorAll('.subpage [data-back]').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      document.querySelectorAll('.subpage').forEach(function(p){ p.hidden=true; });
-      var hub=document.getElementById('settingsHub'); if(hub) hub.hidden=false;
-      var top=document.getElementById('speedBackTop'); if(top) top.hidden=false;
-      window.scrollTo(0,0);
-    });
-  });
+  try { history.replaceState({ r: 'speedo' }, ''); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var speedoBtn = t.closest && t.closest('[data-view="speedo"]:not(.tab)');
+    if (speedoBtn) { e.preventDefault(); e.stopPropagation(); go('speedo'); return; }
+    var gear = t.closest && t.closest('#gearBtn');
+    if (gear) { go('settings'); return; }
+    var sub = t.closest && t.closest('[data-sub-open]');
+    if (sub) { go('sub:' + sub.getAttribute('data-sub-open')); return; }
+    var back = t.closest && t.closest('.subpage [data-back]');
+    if (back) { go('settings'); return; }
+    var top = t.closest && t.closest('#speedBackTop');
+    if (top) { go('speedo'); return; }
+  }, true);
 
-  /* ---------- affichage jauge / numérique ---------- */
-  function applyDisplay() {
-    var digital = S.display === 'digital';
-    var w = document.querySelector('.gauge-wrap'); if (w) w.classList.toggle('digital-mode', digital);
-    document.querySelectorAll('#displaySwitch [data-display]').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(b.getAttribute('data-display') === (digital ? 'digital' : 'gauge')));
+  /* ---------- sons d'alerte personnalisés ---------- */
+  var CUSTOM_KEY = 'gyrorider.alertsounds.v1';
+  function getCustom() { return store.get(CUSTOM_KEY, {}); }
+  function renderCustomLabels() {
+    var c = getCustom();
+    [1, 2, 3, 4].forEach(function (n) {
+      var row = document.querySelector('.alert-level [data-test="' + n + '"]');
+      if (!row) return;
+      row = row.closest('.alert-level');
+      var sm = row.querySelector('.lv-main small');
+      if (sm) sm.textContent = c[n] ? c[n].name : t('alert.sound' + n);
+      var rs = row.querySelector('.lv-reset'); if (rs) rs.hidden = !c[n];
     });
   }
-  document.querySelectorAll('#displaySwitch [data-display]').forEach(function (b) {
-    b.addEventListener('click', function () { S.display = b.getAttribute('data-display'); saveS(); applyDisplay(); });
+  document.querySelectorAll('.lv-import').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var f = document.querySelector('.lv-file[data-file="' + b.getAttribute('data-imp') + '"]');
+      if (f) f.click();
+    });
   });
-  applyDisplay();
+  document.querySelectorAll('.lv-file').forEach(function (inp) {
+    inp.addEventListener('change', function () {
+      var file = inp.files && inp.files[0]; if (!file) return;
+      var n = inp.getAttribute('data-file');
+      if (file.size > 400000) { toast(t('alert.tooBig')); inp.value = ''; return; }
+      var reader = new FileReader();
+      reader.onload = function () {
+        var c = getCustom(); c[n] = { name: file.name, data: reader.result };
+        if (!store.set(CUSTOM_KEY, c)) toast(t('alert.tooBig'));
+        renderCustomLabels(); inp.value = '';
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+  document.querySelectorAll('.lv-reset').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var n = b.getAttribute('data-reset'); var c = getCustom(); delete c[n];
+      store.set(CUSTOM_KEY, c); renderCustomLabels();
+    });
+  });
+  renderCustomLabels();
 
   /* ---------- appearance ---------- */
   var BG_PRESETS={'default':['#F4F5F7','#FFFFFF','#E6E9EE','#DDE1E7','#1C1F24','#6B7079','#F5A524','#9A5B00'],'dark':['#17191D','#22252B','#2A2E35','#2F333A','#E9EAEC','#8A8F98','#F5A524','#F5A524'],'sable':['#F7F3EA','#FFFFFF','#EFE8D8','#E4DDCD','#1C1F24','#6B7079','#F5A524','#9A5B00'],'sauge':['#E8F0EA','#FFFFFF','#D9E6DC','#CFDDD2','#1C1F24','#6B7079','#F5A524','#9A5B00'],'beige':['#F3ECE2','#FFFFFF','#E8DCCB','#E2D6C4','#1C1F24','#6B7079','#F5A524','#9A5B00'],'gris':['#E6E9EE','#FFFFFF','#D9DEE6','#CDD3DC','#1C1F24','#6B7079','#F5A524','#9A5B00'],'ardoise':['#EEF2F7','#FFFFFF','#E0E8F2','#D3DDEA','#1C1F24','#6B7079','#F5A524','#9A5B00'],'rose':['#F6EEF0','#FFFFFF','#EEDDE2','#E7D3D9','#1C1F24','#6B7079','#F5A524','#9A5B00']};
