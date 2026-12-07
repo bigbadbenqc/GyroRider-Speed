@@ -222,6 +222,11 @@ button { font: inherit; color: inherit; }
 .hubrow span{font-weight:600;font-size:16px}
 .hubrow small{color:var(--muted);font-size:13px}
 .subpage[hidden]{display:none}
+.gauge-wrap .digital{display:none;flex-direction:column;align-items:center;justify-content:center;min-height:200px;text-align:center}
+.gauge-wrap.digital-mode .digital{display:flex}
+.gauge-wrap.digital-mode #gauge{display:none}
+.digital #dNum{font-size:clamp(96px,30vw,150px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1;color:var(--fg)}
+.digital #dUnit{color:var(--muted);font-size:18px;letter-spacing:.08em}
 </style>
 </head>
 <body>
@@ -250,6 +255,7 @@ button { font: inherit; color: inherit; }
             <button class="gps-retry" id="gpsRetry" type="button" data-i18n="gps.retry" hidden></button>
           </div>
           <svg id="gauge" viewBox="0 0 300 250" role="img"></svg>
+          <div class="digital" aria-live="off"><span id="dNum">0</span><small id="dUnit">km/h</small></div>
         </div>
         <div class="stats">
           <div class="stat"><span data-i18n="speedo.max"></span><b id="stMax">0</b></div>
@@ -285,6 +291,7 @@ button { font: inherit; color: inherit; }
           <div><label for="optWake" data-i18n="set.wake"></label><small data-i18n="set.wake.hint"></small><small id="wakeNote" style="color:var(--danger)" hidden></small></div>
           <span class="switch"><input type="checkbox" id="optWake"></span>
         </div>
+        <div class="row stack"><label data-i18n="set.display"></label><div class="seg" id="displaySwitch" role="group"><button type="button" data-display="gauge" aria-pressed="true" data-i18n="set.display.gauge"></button><button type="button" data-display="digital" aria-pressed="false" data-i18n="set.display.digital"></button></div></div>
       </div>
       </div>
       <div class="subpage" data-sub="alerts" hidden>
@@ -379,7 +386,7 @@ button { font: inherit; color: inherit; }
       'speedo.chartStart': 'Départ', 'speedo.chartNow': 'Maintenant', 'speedo.chartWait': 'En attente des données GPS…', 'speedo.chartAria': 'Graphique de vitesse',
       'gps.idle': 'GPS en pause', 'gps.searching': 'Recherche du signal GPS…', 'gps.active': 'GPS actif · ±{n} m', 'gps.weak': 'Signal GPS faible · ±{n} m',
       'gps.denied': 'Localisation refusée. Autorise-la dans les réglages du téléphone.', 'gps.unsupported': 'GPS indisponible sur cet appareil.', 'gps.retry': 'Réessayer',
-      'set.meter': 'Compteur', 'set.back': 'Retour', 'hub.meter': 'Compteur', 'hub.meter.hint': 'Écran allumé, unités', 'hub.alerts': 'Alertes', 'hub.alerts.hint': 'Profils et vitesses d’alerte', 'hub.appearance': 'Apparence', 'hub.appearance.hint': 'Fond, couleurs, transparence', 'set.wake': 'Garder l’écran allumé', 'set.wake.hint': 'Empêche la mise en veille lorsque l’appareil le permet.',
+      'set.meter': 'Compteur', 'set.display': 'Affichage', 'set.display.gauge': 'Jauge', 'set.display.digital': 'Numérique', 'set.back': 'Retour', 'hub.meter': 'Compteur', 'hub.meter.hint': 'Écran allumé, unités', 'hub.alerts': 'Alertes', 'hub.alerts.hint': 'Profils et vitesses d’alerte', 'hub.appearance': 'Apparence', 'hub.appearance.hint': 'Fond, couleurs, transparence', 'set.wake': 'Garder l’écran allumé', 'set.wake.hint': 'Empêche la mise en veille lorsque l’appareil le permet.',
       'set.wake.unsupported': 'Écran toujours allumé non pris en charge', 'set.wake.unavailable': 'Écran toujours allumé indisponible',
       'set.appearanceTitle': 'Apparence', 'set.background': 'Arrière-plan', 'set.bgDefault': 'Bleu doux (défaut)', 'set.bgPink': 'Rose pastel', 'set.bgMint': 'Vert menthe', 'set.bgLavender': 'Lavande', 'set.bgPeach': 'Pêche', 'set.bgYellow': 'Jaune crème', 'set.bgSky': 'Bleu ciel',
       'set.bgUpload': 'Utiliser ma propre image', 'set.bgRemove': 'Retirer mon image', 'set.bgUploadHint': 'Choisis une image de fond.', 'set.imageTooBig': 'Choisis un fichier image valide.', 'set.imageNotSaved': 'Image appliquée, mais trop lourde pour être mémorisée.',
@@ -404,7 +411,7 @@ button { font: inherit; color: inherit; }
       'speedo.chartStart': 'Start', 'speedo.chartNow': 'Now', 'speedo.chartWait': 'Waiting for GPS data…', 'speedo.chartAria': 'Speed graph',
       'gps.idle': 'GPS paused', 'gps.searching': 'Searching for a GPS signal…', 'gps.active': 'GPS active · ±{n} m', 'gps.weak': 'Weak GPS signal · ±{n} m',
       'gps.denied': 'Location denied. Allow it in your phone settings.', 'gps.unsupported': 'GPS is not available on this device.', 'gps.retry': 'Try again',
-      'set.meter': 'Speedometer', 'set.back': 'Back', 'hub.meter': 'Speedometer', 'hub.meter.hint': 'Screen on, units', 'hub.alerts': 'Alerts', 'hub.alerts.hint': 'Profiles and speed alerts', 'hub.appearance': 'Appearance', 'hub.appearance.hint': 'Background, colours, transparency', 'set.wake': 'Keep screen on', 'set.wake.hint': 'Prevents sleep when the device supports it.',
+      'set.meter': 'Speedometer', 'set.display': 'Display', 'set.display.gauge': 'Gauge', 'set.display.digital': 'Digital', 'set.back': 'Back', 'hub.meter': 'Speedometer', 'hub.meter.hint': 'Screen on, units', 'hub.alerts': 'Alerts', 'hub.alerts.hint': 'Profiles and speed alerts', 'hub.appearance': 'Appearance', 'hub.appearance.hint': 'Background, colours, transparency', 'set.wake': 'Keep screen on', 'set.wake.hint': 'Prevents sleep when the device supports it.',
       'set.wake.unsupported': 'Keep-awake is not supported', 'set.wake.unavailable': 'Screen wake lock unavailable',
       'set.appearanceTitle': 'Appearance', 'set.background': 'Background', 'set.bgDefault': 'Soft blue (default)', 'set.bgPink': 'Pastel pink', 'set.bgMint': 'Mint green', 'set.bgLavender': 'Lavender', 'set.bgPeach': 'Peach', 'set.bgYellow': 'Cream yellow', 'set.bgSky': 'Sky blue',
       'set.bgUpload': 'Use my own image', 'set.bgRemove': 'Remove my image', 'set.bgUploadHint': 'Choose a background image.', 'set.imageTooBig': 'Choose a valid image file.', 'set.imageNotSaved': 'Image applied, but too large to be remembered.',
@@ -636,6 +643,7 @@ button { font: inherit; color: inherit; }
     if (prog) { prog.style.strokeDasharray = pct.toFixed(1) + ' 100'; prog.style.opacity = pct < 0.5 ? 0 : 1; prog.classList.toggle('hot', pct > 85); }
     $('#gNum').textContent = Math.round(v);
     $('#gUnit').textContent = unit === 'kmh' ? 'KM/H' : 'MPH';
+    var dn = document.getElementById('dNum'); if (dn) { dn.textContent = Math.round(v); document.getElementById('dUnit').textContent = unit === 'kmh' ? 'km/h' : 'mph'; }
     svg.setAttribute('aria-label', Math.round(v) + (unit === 'kmh' ? ' km/h' : ' mph'));
     renderStats();
     renderGps();
@@ -792,6 +800,19 @@ button { font: inherit; color: inherit; }
       window.scrollTo(0,0);
     });
   });
+
+  /* ---------- affichage jauge / numérique ---------- */
+  function applyDisplay() {
+    var digital = S.display === 'digital';
+    var w = document.querySelector('.gauge-wrap'); if (w) w.classList.toggle('digital-mode', digital);
+    document.querySelectorAll('#displaySwitch [data-display]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-display') === (digital ? 'digital' : 'gauge')));
+    });
+  }
+  document.querySelectorAll('#displaySwitch [data-display]').forEach(function (b) {
+    b.addEventListener('click', function () { S.display = b.getAttribute('data-display'); saveS(); applyDisplay(); });
+  });
+  applyDisplay();
 
   /* ---------- appearance ---------- */
   var BG_PRESETS = { 'default': ['#F4F5F7', '#FFFFFF', '#E6E9EE', '#DDE1E7', '#1C1F24', '#6B7079', '#F5A524', '#9A5B00'], pink: ['#fff0f5', '#fffafd', '#ffe5ee', '#f1c9d8', '#694255', '#956b7e', '#efb4cc', '#8a4566'], mint: ['#eaf8f1', '#fbfffd', '#ddf2e7', '#bfe2d0', '#2f5948', '#5c8472', '#9dd9bd', '#2e7956'], lavender: ['#f2efff', '#fdfbff', '#e9e3ff', '#d4c9f3', '#4d426e', '#786c9a', '#b9a9ed', '#6650a5'], peach: ['#fff2e8', '#fffdfa', '#ffe5d2', '#f2cfb8', '#704c39', '#9a735b', '#f1bd98', '#9b5b31'], yellow: ['#fff9df', '#fffef7', '#fff1b8', '#eadfae', '#66572d', '#8c7b4b', '#f1d77e', '#80671b'], sky: ['#e9f7ff', '#fbfeff', '#d9f0ff', '#bddff2', '#294f68', '#5c8198', '#9ed5f4', '#276d99'] };
