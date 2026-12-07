@@ -827,6 +827,15 @@ html[style*="custom-wallpaper"] .top{background:transparent !important}
     try { history.pushState({ r: r }, ''); } catch (e) {}
     render(r);
   }
+  // Retour Android (MainActivity) : sous-page -> Réglages ; Réglages -> compteur ; compteur -> sortie de l'app
+  window.__backHandled = function () {
+    var parent = route.indexOf('sub:') === 0 ? 'settings' : (route === 'settings' ? 'speedo' : null);
+    if (!parent) return false;
+    route = parent;
+    try { history.replaceState({ r: parent }, ''); } catch (e) {}
+    render(parent);
+    return true;
+  };
   window.addEventListener('popstate', function (e) {
     route = (e.state && e.state.r) || 'speedo';
     render(route);
