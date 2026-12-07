@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#eaf3fb">
+<meta name="theme-color" content="#F4F5F7">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GyroRider Speed">
@@ -21,17 +21,17 @@
 /* Layout: one narrow column (42rem), sticky top bar with 3 views (speedometer, settings, info).
    Speedometer = 270 degree gauge + stats + session graph. Info = step cards. Same design language as UniHorn. */
 :root {
-  --bg: #eaf3fb;
+  --bg: #F4F5F7;
   --ui-opacity: 92%;
-  --surface: #ffffff;
-  --surface-2: #dcebf8;
-  --line: #c8dcee;
-  --fg: #10263b;
-  --muted: #55708a;
-  --primary: #8bbff0;
-  --primary-ink: #245b8f;
-  --on-primary: #10263b;
-  --peach: #5d91c5;
+  --surface: #FFFFFF;
+  --surface-2: #E6E9EE;
+  --line: #DDE1E7;
+  --fg: #1C1F24;
+  --muted: #6B7079;
+  --primary: #F5A524;
+  --primary-ink: #9A5B00;
+  --on-primary: #1C1F24;
+  --peach: #D98E0B;
   --danger: #b4534b;
   --font-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
   --font-body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -67,7 +67,7 @@ button { font: inherit; color: inherit; }
 .brand { display: flex; align-items: center; gap: .55rem; flex: 1; min-width: 0;
   font: 700 1.25rem/1 var(--font-display); letter-spacing: -.01em; }
 .logo { width: 3.6rem; height: 3.6rem; border-radius: 50%; overflow: hidden; flex: none; display: block;
-  background: #0b1b3a; box-shadow: 0 0 0 2px var(--line); }
+  background: #FFFFFF; box-shadow: 0 0 0 2px var(--line); }
 .logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .lang { border: 1px solid var(--line); background: var(--surface); border-radius: 99px;
   padding: .3rem .8rem; font: 500 .75rem var(--font-mono); letter-spacing: .08em; cursor: pointer; }
@@ -761,7 +761,7 @@ button { font: inherit; color: inherit; }
   if (activeProfile()) loadActiveProfile(); else { writeLevels(DEFAULT_LEVELS); updateAlertStatus(); }
 
   /* ---------- appearance ---------- */
-  var BG_PRESETS = { 'default': ['#eaf3fb', '#ffffff', '#dcebf8', '#c8dcee', '#10263b', '#55708a', '#8bbff0', '#245b8f'], pink: ['#fff0f5', '#fffafd', '#ffe5ee', '#f1c9d8', '#694255', '#956b7e', '#efb4cc', '#8a4566'], mint: ['#eaf8f1', '#fbfffd', '#ddf2e7', '#bfe2d0', '#2f5948', '#5c8472', '#9dd9bd', '#2e7956'], lavender: ['#f2efff', '#fdfbff', '#e9e3ff', '#d4c9f3', '#4d426e', '#786c9a', '#b9a9ed', '#6650a5'], peach: ['#fff2e8', '#fffdfa', '#ffe5d2', '#f2cfb8', '#704c39', '#9a735b', '#f1bd98', '#9b5b31'], yellow: ['#fff9df', '#fffef7', '#fff1b8', '#eadfae', '#66572d', '#8c7b4b', '#f1d77e', '#80671b'], sky: ['#e9f7ff', '#fbfeff', '#d9f0ff', '#bddff2', '#294f68', '#5c8198', '#9ed5f4', '#276d99'] };
+  var BG_PRESETS = { 'default': ['#F4F5F7', '#FFFFFF', '#E6E9EE', '#DDE1E7', '#1C1F24', '#6B7079', '#F5A524', '#9A5B00'], pink: ['#fff0f5', '#fffafd', '#ffe5ee', '#f1c9d8', '#694255', '#956b7e', '#efb4cc', '#8a4566'], mint: ['#eaf8f1', '#fbfffd', '#ddf2e7', '#bfe2d0', '#2f5948', '#5c8472', '#9dd9bd', '#2e7956'], lavender: ['#f2efff', '#fdfbff', '#e9e3ff', '#d4c9f3', '#4d426e', '#786c9a', '#b9a9ed', '#6650a5'], peach: ['#fff2e8', '#fffdfa', '#ffe5d2', '#f2cfb8', '#704c39', '#9a735b', '#f1bd98', '#9b5b31'], yellow: ['#fff9df', '#fffef7', '#fff1b8', '#eadfae', '#66572d', '#8c7b4b', '#f1d77e', '#80671b'], sky: ['#e9f7ff', '#fbfeff', '#d9f0ff', '#bddff2', '#294f68', '#5c8198', '#9ed5f4', '#276d99'] };
   var AKEY = 'gyrorider.appearance.v1';
   var appearance = Object.assign({ preset: 'default', opacity: 92, image: '' }, store.get(AKEY, {}));
   function markSwatch(v){[].forEach.call(document.querySelectorAll('#bgPreset .swatch'),function(b){var k=b.getAttribute('data-preset'),p=BG_PRESETS[k],on=k===v;b.style.background='linear-gradient(135deg,'+p[0]+' 50%,'+p[6]+' 50%)';b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false');});}
