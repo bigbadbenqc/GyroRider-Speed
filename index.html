@@ -41,7 +41,7 @@
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  background-color: var(--bg); background-image: var(--custom-wallpaper, none); background-position: center; background-size: cover; background-attachment: fixed; color: var(--fg);
+  background-color: var(--bg); background-image: linear-gradient(rgba(0,0,0,var(--bg-dim, 0)), rgba(0,0,0,var(--bg-dim, 0))), var(--custom-wallpaper, none); background-position: center; background-size: cover; background-attachment: fixed; color: var(--fg);
   font: 15px/1.5 var(--font-body);
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -321,6 +321,7 @@ button { font: inherit; color: inherit; }
         </div>
         <div class="row stack"><label for="bgImage" data-i18n="set.bgUpload"></label><input type="file" id="bgImage" accept="image/*"><button class="btn" id="bgImageRemove" type="button" data-i18n="set.bgRemove"></button><small data-i18n="set.bgUploadHint"></small></div>
         <div class="row stack"><label for="uiOpacity"><span data-i18n="set.transparency"></span> <b id="uiOpacityValue">92%</b></label><input type="range" id="uiOpacity" min="35" max="100" step="1" value="92"><small data-i18n="set.transparencyHint"></small></div>
+        <div class="row stack"><label for="bgDim"><span data-i18n="set.dim"></span> <b id="bgDimValue">0%</b></label><input type="range" id="bgDim" min="0" max="80" step="1" value="0"><small data-i18n="set.dimHint"></small></div>
       </div>
       </div>
           <div class="subpage" data-sub="info" hidden>
@@ -393,7 +394,7 @@ button { font: inherit; color: inherit; }
       'set.wake.unsupported': 'Écran toujours allumé non pris en charge', 'set.wake.unavailable': 'Écran toujours allumé indisponible',
       'set.appearanceTitle': 'Apparence', 'set.background': 'Arrière-plan', 'set.bgDefault': 'Bleu doux (défaut)', 'set.bgPink': 'Rose pastel', 'set.bgMint': 'Vert menthe', 'set.bgLavender': 'Lavande', 'set.bgPeach': 'Pêche', 'set.bgYellow': 'Jaune crème', 'set.bgSky': 'Bleu ciel',
       'set.bgUpload': 'Utiliser ma propre image', 'set.bgRemove': 'Retirer mon image', 'set.bgUploadHint': 'Choisis une image de fond.', 'set.imageTooBig': 'Choisis un fichier image valide.', 'set.imageNotSaved': 'Image appliquée, mais trop lourde pour être mémorisée.',
-      'set.transparency': 'Transparence de l’interface', 'set.transparencyHint': 'Réduis le pourcentage pour rendre les panneaux plus transparents.',
+      'set.transparency': 'Transparence de l’interface', 'set.dim': 'Assombrir le fond', 'set.dimHint': 'Plus la valeur est haute, plus la photo de fond est sombre.', 'set.transparencyHint': 'Réduis le pourcentage pour rendre les panneaux plus transparents.',
       'setup.kicker': 'Installation', 'setup.title': 'Prêt à rouler en quatre étapes', 'setup.subtitle': 'Un téléphone, un ciel dégagé, et c’est parti.',
       'setup.step1.title': 'Fixe le téléphone', 'setup.step1.body': 'Place-le dans un support solide, écran bien visible. Il ne doit jamais bouger pendant que tu roules.',
       'setup.step2.title': 'Autorise la localisation', 'setup.step2.body': 'Au premier lancement, accepte la permission de localisation, de préférence « précise », pour que le GPS puisse mesurer ta vitesse.',
@@ -418,7 +419,7 @@ button { font: inherit; color: inherit; }
       'set.wake.unsupported': 'Keep-awake is not supported', 'set.wake.unavailable': 'Screen wake lock unavailable',
       'set.appearanceTitle': 'Appearance', 'set.background': 'Background', 'set.bgDefault': 'Soft blue (default)', 'set.bgPink': 'Pastel pink', 'set.bgMint': 'Mint green', 'set.bgLavender': 'Lavender', 'set.bgPeach': 'Peach', 'set.bgYellow': 'Cream yellow', 'set.bgSky': 'Sky blue',
       'set.bgUpload': 'Use my own image', 'set.bgRemove': 'Remove my image', 'set.bgUploadHint': 'Choose a background image.', 'set.imageTooBig': 'Choose a valid image file.', 'set.imageNotSaved': 'Image applied, but too large to be remembered.',
-      'set.transparency': 'Interface transparency', 'set.transparencyHint': 'Lower the percentage to make panels more transparent.',
+      'set.transparency': 'Interface transparency', 'set.dim': 'Darken the background', 'set.dimHint': 'Higher values darken the background photo.', 'set.transparencyHint': 'Lower the percentage to make panels more transparent.',
       'setup.kicker': 'Setup', 'setup.title': 'Ready to ride in four steps', 'setup.subtitle': 'A phone, a clear sky, and you are off.',
       'setup.step1.title': 'Mount the phone', 'setup.step1.body': 'Put it in a solid holder with the screen in view. It must never move while you ride.',
       'setup.step2.title': 'Allow location', 'setup.step2.body': 'On first launch, accept the location permission, preferably “precise”, so GPS can measure your speed.',
@@ -837,14 +838,17 @@ button { font: inherit; color: inherit; }
     ['--bg', '--surface', '--surface-2', '--line', '--fg', '--muted', '--primary'].forEach(function (v, i) { r.style.setProperty(v, p[i]); });
     r.style.setProperty('--primary-ink', p[7]);
     r.style.setProperty('--ui-opacity', (Number(appearance.opacity) || 92) + '%');
+    r.style.setProperty('--bg-dim', ((Number(appearance.dim) || 0) / 100).toFixed(2));
     if (appearance.image) r.style.setProperty('--custom-wallpaper', 'url("' + appearance.image + '")'); else r.style.removeProperty('--custom-wallpaper');
     markSwatch(appearance.preset||'default');
     $('#uiOpacity').value = appearance.opacity || 92;
     $('#uiOpacityValue').textContent = (appearance.opacity || 92) + '%';
+    $('#bgDim').value = appearance.dim || 0; $('#bgDimValue').textContent = (appearance.dim || 0) + '%';
     var meta = $('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', p[0]);
   }
   
   $('#uiOpacity').addEventListener('input', function () { appearance.opacity = +this.value; store.set(AKEY, appearance); applyAppearance(); });
+  $('#bgDim').addEventListener('input', function () { appearance.dim = +this.value; store.set(AKEY, appearance); applyAppearance(); });
   $('#bgImage').addEventListener('change', function () {
     var f = this.files && this.files[0]; if (!f) return;
     var input = this;
