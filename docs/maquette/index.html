@@ -3,33 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GyroRider Speed - Maquette thème clair</title>
+<title>GyroRider Speed</title>
 <style>
-body{margin:0;font-family:Inter,system-ui,sans-serif;background:#F4F5F7;color:#1C1F24;padding:32px 20px}
-h1{font-size:22px;margin:0 0 6px}
-p{color:#6B7079;margin:0 0 24px;font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px}
-figure{margin:0;background:#FFFFFF;border:1px solid #DDE1E7;border-radius:14px;padding:12px}
-img{width:100%;height:auto;border-radius:10px;display:block}
-figcaption{font-size:13px;color:#6B7079;margin-top:8px}
+:root{--bg:#F4F5F7;--card:#FFFFFF;--line:#DDE1E7;--text:#1C1F24;--muted:#6B7079;--accent:#F5A524}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#17191D;--card:#22252B;--line:#2F333A;--text:#E9EAEC;--muted:#8A8F98}}
+body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+main{max-width:1080px;margin:0 auto;padding:48px 20px 64px}
+header{margin-bottom:40px}
+h1{font-size:30px;margin:0 0 8px;font-weight:650;letter-spacing:-0.01em}
+header p{color:var(--muted);margin:0;max-width:620px;font-size:16px}
+a{color:var(--text)}
+.links{margin-top:16px;display:flex;gap:12px;flex-wrap:wrap}
+.links a{font-size:14px;text-decoration:none;border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:10px}
+h2{font-size:18px;margin:40px 0 16px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+figure img{width:100%;height:auto;border-radius:10px;display:block}
+figcaption{font-size:13px;color:var(--muted);margin-top:10px}
+footer{margin-top:56px;color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
-<h1>GyroRider Speed - Maquette thème clair</h1>
-<p>Captures de la maquette de conception. Ce ne sont pas des captures de l'application installée.</p>
-<div class="grid">
-<figure><img src="LogoSpeed.png" alt="Logo"><figcaption>Logo</figcaption></figure>
-<figure><img src="CompteurClair.png" alt="Compteur clair"><figcaption>Compteur (clair, par défaut)</figcaption></figure>
-<figure><img src="Compteur.png" alt="Compteur sombre"><figcaption>Compteur (sombre)</figcaption></figure>
-<figure><img src="CompteurImage.png" alt="Compteur avec image"><figcaption>Compteur avec image de fond</figcaption></figure>
-<figure><img src="CompteurNumerique.png" alt="Compteur numérique"><figcaption>Affichage numérique</figcaption></figure>
-<figure><img src="CompteurReglages.png" alt="Réglages du compteur"><figcaption>Réglages du compteur</figcaption></figure>
-<figure><img src="ReglagesSpeedClair.png" alt="Réglages clair"><figcaption>Réglages (clair)</figcaption></figure>
-<figure><img src="ReglagesSpeed.png" alt="Réglages sombre"><figcaption>Réglages (sombre)</figcaption></figure>
-<figure><img src="AlertesSpeedClair.png" alt="Alertes clair"><figcaption>Alertes (clair)</figcaption></figure>
-<figure><img src="AlertesSpeed.png" alt="Alertes sombre"><figcaption>Alertes (sombre)</figcaption></figure>
-<figure><img src="ApparenceSpeed.png" alt="Apparence"><figcaption>Apparence</figcaption></figure>
-<figure><img src="InfosSpeed.png" alt="Infos"><figcaption>Infos</figcaption></figure>
-</div>
+<main>
+<header>
+<h1>GyroRider Speed</h1>
+<p>Un compteur de vitesse GPS pour monoroue électrique. Grande lecture de la vitesse, statistiques de trajet, et écran qui reste allumé pendant la route.</p>
+<div class="links"><a href="https://github.com/bigbadbenqc/gyrorider-speed">Code source sur GitHub</a></div>
+</header>
+<h2>Compteur</h2><div class="grid"><figure><img src="CompteurClair.png" alt="Compteur (jauge)" loading="lazy"><figcaption>Compteur (jauge)</figcaption></figure><figure><img src="CompteurNumerique.png" alt="Affichage numérique" loading="lazy"><figcaption>Affichage numérique</figcaption></figure><figure><img src="CompteurImage.png" alt="Avec image de fond" loading="lazy"><figcaption>Avec image de fond</figcaption></figure><figure><img src="CompteurReglages.png" alt="Réglages du compteur" loading="lazy"><figcaption>Réglages du compteur</figcaption></figure></div><h2>Alertes et réglages</h2><div class="grid"><figure><img src="ReglagesSpeedClair.png" alt="Réglages" loading="lazy"><figcaption>Réglages</figcaption></figure><figure><img src="AlertesSpeedClair.png" alt="Alertes de vitesse" loading="lazy"><figcaption>Alertes de vitesse</figcaption></figure><figure><img src="ApparenceSpeed.png" alt="Apparence" loading="lazy"><figcaption>Apparence</figcaption></figure><figure><img src="InfosSpeed.png" alt="Infos" loading="lazy"><figcaption>Infos</figcaption></figure></div><h2>Logo</h2><div class="grid"><figure><img src="LogoSpeed.png" alt="Logo" loading="lazy"><figcaption>Logo</figcaption></figure></div>
+<footer>Captures de la maquette de conception. Elles ne montrent pas l'application installée.</footer>
+</main>
 </body>
 </html>
