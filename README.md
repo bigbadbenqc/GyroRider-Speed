@@ -19,9 +19,17 @@
 - **Graphique de session** — passe du compteur au graphique avec les onglets ou en glissant l’écran; les statistiques sont colorées pour se repérer d’un coup d’œil.
 - **Indicateur de signal GPS** — état du signal et précision en mètres, avec un bouton pour réessayer si la localisation est refusée.
 - **Écran allumé** — option pour demander à l’appareil de garder l’écran actif pendant la sortie.
-- **Apparence personnalisable** — sept couleurs d’arrière-plan, image personnelle et transparence réglable.
+- **Apparence personnalisable** — huit couleurs d’arrière-plan, image personnelle et transparence réglable.
 - **Interface bilingue** — français et anglais.
 - **Fonctionne hors connexion** — après la première visite, l’application se charge sans réseau.
+
+## Captures de l’application
+
+<img src="docs/maquette/app/speed-main.png" width="200" alt="speed-main"> 
+<img src="docs/maquette/app/speed-meter.png" width="200" alt="speed-meter"> 
+<img src="docs/maquette/app/speed-alerts.png" width="200" alt="speed-alerts"> 
+<img src="docs/maquette/app/speed-appearance.png" width="200" alt="speed-appearance"> 
+<img src="docs/maquette/app/speed-info.png" width="200" alt="speed-info"> 
 
 ## Télécharger et démarrer
 
