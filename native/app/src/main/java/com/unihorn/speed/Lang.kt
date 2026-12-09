@@ -85,5 +85,6 @@ object Lang {
         "Profil enregistré" to "Profile saved",
         "Maximum de profils atteint." to "Maximum profiles reached.",
         "Enregistrer le profil" to "Save profile",
+        "Introduction au démarrage" to "Startup intro",
     )
 }

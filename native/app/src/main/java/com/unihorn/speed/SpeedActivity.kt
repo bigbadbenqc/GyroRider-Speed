@@ -305,6 +305,7 @@ class SpeedActivity : ComponentActivity() {
         var en by remember { mutableStateOf(prefs.en) }
         var bgIndex by remember { mutableStateOf(prefs.bgIndex) }
         var bubbleOpacity by remember { mutableStateOf(prefs.bubbleOpacity) }
+        var intro by remember { mutableStateOf(prefs.intro) }
         var display by remember { mutableStateOf(prefs.display) }
         var names by remember { mutableStateOf(prefs.profileNames()) }
         var newProfile by remember { mutableStateOf(false) }
@@ -810,6 +811,10 @@ class SpeedActivity : ComponentActivity() {
                                     en = it
                                     prefs.en = it
                                 }
+                                SwitchRow(Lang.tr("Introduction au démarrage"), intro, p) {
+                                    intro = it
+                                    prefs.intro = it
+                                }
                             }
                         }
 
@@ -844,7 +849,7 @@ class SpeedActivity : ComponentActivity() {
                     }
                 }
             }
-          var introShown by rememberSaveable { mutableStateOf(true) }
+          var introShown by rememberSaveable { mutableStateOf(prefs.intro) }
           LaunchedEffect(Unit) {
               delay(1400)
               introShown = false

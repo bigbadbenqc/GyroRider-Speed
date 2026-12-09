@@ -90,6 +90,11 @@ class SpeedPrefs(context: Context) {
         get() = prefs.getInt("imageDim", 0).coerceIn(0, 80)
         set(value) = prefs.edit().putInt("imageDim", value.coerceIn(0, 80)).apply()
 
+    /** Page blanche avec le logo au démarrage. */
+    var intro: Boolean
+        get() = prefs.getBoolean("intro", true)
+        set(value) = prefs.edit().putBoolean("intro", value).apply()
+
     var en: Boolean
         get() = prefs.getBoolean("en", false)
         set(value) = prefs.edit().putBoolean("en", value).apply()
