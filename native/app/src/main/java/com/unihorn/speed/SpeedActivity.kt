@@ -77,7 +77,7 @@ class SpeedActivity : ComponentActivity() {
     private lateinit var gps: GpsTracker
     private val speedMps = mutableStateOf<Float?>(null)
     private val hasPermission = mutableStateOf(false)
-    private val trip = TripStats()
+    private lateinit var trip: TripStats
     private val tripTick = mutableStateOf(0)
     private var tone: ToneGenerator? = null
     private var lastBeep = 0L
@@ -92,6 +92,7 @@ class SpeedActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = SpeedPrefs(this)
+        trip = TripStats(getSharedPreferences("trip", MODE_PRIVATE))
         Lang.en = prefs.en
         gps = GpsTracker(this) { loc -> onLocation(loc) }
         tone = try {
@@ -110,6 +111,7 @@ class SpeedActivity : ComponentActivity() {
     }
 
     override fun onPause() {
+        trip.save()
         gps.stop()
         super.onPause()
     }
