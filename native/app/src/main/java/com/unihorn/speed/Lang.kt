@@ -8,7 +8,6 @@ object Lang {
 
     private val EN = mapOf(
         "Compteur" to "Speedometer",
-        "Infos" to "About",
         "Localisation requise" to "Location required",
         "Autorise la localisation pour afficher ta vitesse." to "Allow location to show your speed.",
         "Autoriser" to "Allow",
@@ -61,7 +60,6 @@ object Lang {
         "Unité" to "Unit",
         "Empêche la mise en veille lorsque l'appareil le permet." to "Prevents sleep when the device allows it.",
         "Fond photo" to "Photo background",
-        "Ajouter une image" to "Add a picture",
         "Retirer l'image" to "Remove picture",
         "Assombrir le fond" to "Darken background",
         "Confidentialité" to "Privacy",
@@ -74,7 +72,6 @@ object Lang {
         "Profil enregistré" to "Profile saved",
         "Maximum de profils atteint." to "Maximum profiles reached.",
         "Enregistrer le profil" to "Save profile",
-        "Introduction au démarrage" to "Startup intro",
         "Le GPS se met à jour moins souvent pour économiser la batterie." to "GPS updates less often to save battery.",
     )
 }
