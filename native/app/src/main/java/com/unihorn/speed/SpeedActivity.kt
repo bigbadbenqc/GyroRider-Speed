@@ -5,6 +5,9 @@ import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.location.Location
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -70,7 +73,7 @@ private fun palette(dark: Boolean): Palette =
         )
     }
 
-private enum class Page { COMPTEUR, REGLAGES, APPARENCE, INFOS, TRAJET }
+private enum class Page { COMPTEUR, REGLAGES, APPARENCE, INFOS, TRAJET, HISTORIQUE }
 
 class SpeedActivity : ComponentActivity() {
     private lateinit var prefs: SpeedPrefs
@@ -78,6 +81,7 @@ class SpeedActivity : ComponentActivity() {
     private val speedMps = mutableStateOf<Float?>(null)
     private val hasPermission = mutableStateOf(false)
     private lateinit var trip: TripStats
+    private lateinit var history: TripHistory
     private val tripTick = mutableStateOf(0)
     private var tone: ToneGenerator? = null
     private var lastBeep = 0L
@@ -93,6 +97,7 @@ class SpeedActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         prefs = SpeedPrefs(this)
         trip = TripStats(getSharedPreferences("trip", MODE_PRIVATE))
+        history = TripHistory(getSharedPreferences("trip_history", MODE_PRIVATE))
         Lang.en = prefs.en
         gps = GpsTracker(this) { loc -> onLocation(loc) }
         tone = try {
@@ -180,7 +185,11 @@ class SpeedActivity : ComponentActivity() {
         val unit = if (mph) "mph" else "km/h"
 
         BackHandler(enabled = page != Page.COMPTEUR) {
-            page = if (page == Page.REGLAGES) Page.COMPTEUR else Page.REGLAGES
+            page = when (page) {
+                Page.HISTORIQUE -> Page.TRAJET
+                Page.REGLAGES -> Page.COMPTEUR
+                else -> Page.REGLAGES
+            }
         }
 
         CompositionLocalProvider(LocalContentColor provides p.fg) {
@@ -335,10 +344,51 @@ class SpeedActivity : ComponentActivity() {
                                 Text(Lang.tr("Vitesse moyenne") + " : " + "%.0f".format(toDisplay(trip.avgMps(), mph)) + " " + unit)
                                 Text(Lang.tr("Temps") + " : " + formatDuration(trip.elapsedMs()))
                             }
+                            Bubble(p, onClick = { page = Page.HISTORIQUE }) {
+                                Text(Lang.tr("Historique"), fontWeight = FontWeight.Bold)
+                            }
                             Button(onClick = {
+                                if (trip.distanceM > 0.0 || trip.elapsedMs() > 0L) {
+                                    history.add(
+                                        TripHistory.Entry(
+                                            System.currentTimeMillis(),
+                                            trip.distanceM,
+                                            trip.maxMps,
+                                            trip.elapsedMs()
+                                        )
+                                    )
+                                }
                                 trip.reset()
                                 tripTick.value++
                             }) { Text(Lang.tr("Réinitialiser")) }
+                        }
+                    }
+
+                    Page.HISTORIQUE -> {
+                        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                            Header(Lang.tr("Historique"), p)
+                            val entries = history.all()
+                            if (entries.isEmpty()) {
+                                Text(Lang.tr("Aucun trajet enregistré"), color = p.muted)
+                            }
+                            entries.forEach { e ->
+                                Bubble(p) {
+                                    Text(
+                                        SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()).format(Date(e.date)),
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    val dist = if (mph) e.distanceM / 1609.344 else e.distanceM / 1000.0
+                                    Text(Lang.tr("Distance") + " : " + "%.2f".format(dist) + " " + (if (mph) "mi" else "km"))
+                                    Text(Lang.tr("Vitesse max") + " : " + "%.0f".format(toDisplay(e.maxMps, mph)) + " " + unit)
+                                    Text(Lang.tr("Temps") + " : " + formatDuration(e.elapsedMs))
+                                }
+                            }
+                            if (entries.isNotEmpty()) {
+                                Button(onClick = {
+                                    history.clear()
+                                    tripTick.value++
+                                }) { Text(Lang.tr("Effacer l'historique")) }
+                            }
                         }
                     }
 
