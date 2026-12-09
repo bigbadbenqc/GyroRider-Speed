@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.media.ToneGenerator
+import android.location.Location
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -69,13 +70,15 @@ private fun palette(dark: Boolean): Palette =
         )
     }
 
-private enum class Page { COMPTEUR, REGLAGES, APPARENCE, INFOS }
+private enum class Page { COMPTEUR, REGLAGES, APPARENCE, INFOS, TRAJET }
 
 class SpeedActivity : ComponentActivity() {
     private lateinit var prefs: SpeedPrefs
     private lateinit var gps: GpsTracker
     private val speedMps = mutableStateOf<Float?>(null)
     private val hasPermission = mutableStateOf(false)
+    private val trip = TripStats()
+    private val tripTick = mutableStateOf(0)
     private var tone: ToneGenerator? = null
     private var lastBeep = 0L
 
@@ -90,7 +93,7 @@ class SpeedActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         prefs = SpeedPrefs(this)
         Lang.en = prefs.en
-        gps = GpsTracker(this) { mps -> onSpeed(mps) }
+        gps = GpsTracker(this) { loc -> onLocation(loc) }
         tone = try {
             ToneGenerator(AudioManager.STREAM_ALARM, 80)
         } catch (_: RuntimeException) {
@@ -133,6 +136,17 @@ class SpeedActivity : ComponentActivity() {
     private fun toDisplay(mps: Float, mph: Boolean): Float =
         if (mph) mps * 2.2369363f else mps * 3.6f
 
+    private fun onLocation(loc: Location) {
+        trip.update(loc)
+        tripTick.value++
+        onSpeed(if (loc.hasSpeed()) loc.speed else null)
+    }
+
+    private fun formatDuration(ms: Long): String {
+        val s = ms / 1000
+        return "%d:%02d:%02d".format(s / 3600, (s % 3600) / 60, s % 60)
+    }
+
     private fun onSpeed(mps: Float?) {
         speedMps.value = mps
         if (mps == null || !prefs.alert || !prefs.sound || prefs.limit <= 0) return
@@ -159,6 +173,7 @@ class SpeedActivity : ComponentActivity() {
         val p = palette(dark)
         val mps = speedMps.value
         val granted = hasPermission.value
+        val ticks = tripTick.value
         val unit = if (mph) "mph" else "km/h"
 
         BackHandler(enabled = page != Page.COMPTEUR) {
@@ -269,12 +284,32 @@ class SpeedActivity : ComponentActivity() {
                                     applyKeepAwake(it)
                                 }
                             }
+                            Bubble(p, onClick = { page = Page.TRAJET }) {
+                                Text(Lang.tr("Trajet"), fontWeight = FontWeight.Bold)
+                            }
                             Bubble(p, onClick = { page = Page.APPARENCE }) {
                                 Text(Lang.tr("Apparence"), fontWeight = FontWeight.Bold)
                             }
                             Bubble(p, onClick = { page = Page.INFOS }) {
                                 Text(Lang.tr("Infos"), fontWeight = FontWeight.Bold)
                             }
+                        }
+                    }
+
+                    Page.TRAJET -> {
+                        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                            Header(Lang.tr("Trajet"), p)
+                            Bubble(p) {
+                                val dist = if (mph) trip.distanceM / 1609.344 else trip.distanceM / 1000.0
+                                Text(Lang.tr("Distance") + " : " + "%.2f".format(dist) + " " + (if (mph) "mi" else "km"))
+                                Text(Lang.tr("Vitesse max") + " : " + "%.0f".format(toDisplay(trip.maxMps, mph)) + " " + unit)
+                                Text(Lang.tr("Vitesse moyenne") + " : " + "%.0f".format(toDisplay(trip.avgMps(), mph)) + " " + unit)
+                                Text(Lang.tr("Temps") + " : " + formatDuration(trip.elapsedMs()))
+                            }
+                            Button(onClick = {
+                                trip.reset()
+                                tripTick.value++
+                            }) { Text(Lang.tr("Réinitialiser")) }
                         }
                     }
 

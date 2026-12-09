@@ -26,5 +26,11 @@ object Lang {
         "Infos" to "About",
         "Compteur de vitesse GPS pour monoroue, vélo et trottinette." to "GPS speedometer for unicycles, bikes and scooters.",
         "Version" to "Version",
+        "Trajet" to "Trip",
+        "Distance" to "Distance",
+        "Vitesse max" to "Top speed",
+        "Vitesse moyenne" to "Average speed",
+        "Temps" to "Time",
+        "Réinitialiser" to "Reset",
     )
 }
