@@ -4,7 +4,7 @@ package com.unihorn.speed
 object Lang {
     var en = false
 
-    fun tr(fr: String): String = if (!en) fr else EN[fr] ?: fr
+    fun tr(fr: String): String = com.unihorn.shared.Translation.tr(fr, EN, en)
 
     private val EN = mapOf(
         "Réglages" to "Settings",

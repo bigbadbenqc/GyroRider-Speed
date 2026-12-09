@@ -75,6 +75,12 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
 import com.unihorn.shared.BatterySaver
+import com.unihorn.shared.ui.Bubble
+import com.unihorn.shared.ui.ChoiceChip
+import com.unihorn.shared.ui.MenuRow
+import com.unihorn.shared.ui.Palette
+import com.unihorn.shared.ui.SubHeader
+import com.unihorn.shared.ui.SwitchRow
 import com.unihorn.shared.SettingsBackup
 
 /** Fonds clairs proposés dans Apparence (mêmes teintes que la maquette). */
@@ -89,19 +95,6 @@ private val BEEPS = listOf(
     ToneGenerator.TONE_PROP_BEEP2,
     ToneGenerator.TONE_PROP_ACK,
     ToneGenerator.TONE_PROP_NACK,
-)
-
-/** Couleurs de la maquette Speed (thème clair et sombre). */
-data class Palette(
-    val bg: Color,
-    val surface: Color,
-    val surface2: Color,
-    val line: Color,
-    val fg: Color,
-    val muted: Color,
-    val primary: Color,
-    val primaryInk: Color,
-    val danger: Color,
 )
 
 private fun palette(dark: Boolean, bgIndex: Int, bubbleAlpha: Float): Palette =
@@ -996,64 +989,6 @@ private fun TabBar(current: Page, p: Palette, onPick: (Page) -> Unit) {
 }
 
 @Composable
-private fun SubHeader(title: String, p: Palette, onBack: () -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Surface(
-            shape = RoundedCornerShape(10.dp),
-            color = p.surface,
-            border = BorderStroke(1.dp, p.line),
-            modifier = Modifier.size(40.dp).clickable(onClick = onBack)
-        ) {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                Text("‹", fontSize = 22.sp)
-            }
-        }
-        Text(title, fontWeight = FontWeight.Bold, fontSize = 20.sp)
-    }
-}
-
-@Composable
-private fun MenuRow(title: String, subtitle: String, p: Palette, last: Boolean, onClick: () -> Unit) {
-    Column(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(18.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                Text(subtitle, fontSize = 13.sp, color = p.muted)
-            }
-            Text("›", fontSize = 18.sp, color = p.muted)
-        }
-        if (!last) {
-            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(p.line))
-        }
-    }
-}
-
-@Composable
-private fun ChoiceChip(label: String, selected: Boolean, p: Palette, modifier: Modifier, onClick: () -> Unit) {
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = p.surface,
-        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) p.primary else p.line),
-        modifier = modifier.clickable(onClick = onClick)
-    ) {
-        Text(
-            label,
-            fontSize = 14.sp,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
-        )
-    }
-}
-
-@Composable
 private fun StatCard(label: String, value: String, p: Palette, modifier: Modifier) {
     Surface(
         shape = RoundedCornerShape(14.dp),
@@ -1101,38 +1036,3 @@ private fun Gauge(fraction: Float, over: Boolean, p: Palette, content: @Composab
     }
 }
 
-@Composable
-private fun Bubble(p: Palette, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-        shape = RoundedCornerShape(16.dp),
-        color = p.surface,
-        border = BorderStroke(1.dp, p.line)
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            content = content
-        )
-    }
-}
-
-@Composable
-private fun SwitchRow(title: String, checked: Boolean, p: Palette, onChange: (Boolean) -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-    ) {
-        Text(title, modifier = Modifier.weight(1f))
-        Switch(
-            checked = checked,
-            onCheckedChange = onChange,
-            colors = SwitchDefaults.colors(
-                checkedTrackColor = p.primary,
-                checkedThumbColor = p.primaryInk,
-            )
-        )
-    }
-}
