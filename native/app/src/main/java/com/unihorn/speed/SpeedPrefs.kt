@@ -95,6 +95,11 @@ class SpeedPrefs(context: Context) {
         get() = prefs.getBoolean("intro", true)
         set(value) = prefs.edit().putBoolean("intro", value).apply()
 
+    /** Mode économie de batterie : mise à jour du GPS moins souvent. */
+    var batterySaver: Boolean
+        get() = prefs.getBoolean("battery", false)
+        set(value) = prefs.edit().putBoolean("battery", value).apply()
+
     var en: Boolean
         get() = prefs.getBoolean("en", false)
         set(value) = prefs.edit().putBoolean("en", value).apply()

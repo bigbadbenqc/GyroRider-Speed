@@ -74,6 +74,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
+import com.unihorn.shared.BatterySaver
+import com.unihorn.shared.SettingsBackup
 
 /** Fonds clairs proposés dans Apparence (mêmes teintes que la maquette). */
 private val BACKGROUNDS = listOf(
@@ -139,6 +141,40 @@ class SpeedActivity : ComponentActivity() {
     private var lastBeep = 0L
     private val imageTick = mutableStateOf(0)
 
+    private val exportSettings = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri -> if (uri != null) exportTo(uri) }
+
+    private val importSettings = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri -> if (uri != null) importFrom(uri) }
+
+    /** Intervalle du GPS : plus long quand l'économie de batterie est active. */
+    private fun gpsInterval(): Long =
+        if (BatterySaver.isActive(this, prefs.batterySaver)) 3000L else 1000L
+
+    private fun exportTo(uri: Uri) {
+        try {
+            val json = SettingsBackup.exportJson(this, listOf("speed"))
+            contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+            Toast.makeText(this, Lang.tr("Réglages exportés."), Toast.LENGTH_SHORT).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, Lang.tr("Export impossible."), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun importFrom(uri: Uri) {
+        try {
+            val json = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                ?: error("Fichier vide")
+            SettingsBackup.importJson(this, json, listOf("speed"))
+            Toast.makeText(this, Lang.tr("Réglages importés."), Toast.LENGTH_SHORT).show()
+            recreate()
+        } catch (_: Exception) {
+            Toast.makeText(this, Lang.tr("Fichier de réglages invalide."), Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) saveBackground(uri)
     }
@@ -147,7 +183,7 @@ class SpeedActivity : ComponentActivity() {
         ActivityResultContracts.RequestMultiplePermissions()
     ) {
         hasPermission.value = locationGranted()
-        if (hasPermission.value) gps.start()
+        if (hasPermission.value) gps.start(gpsInterval())
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -169,7 +205,7 @@ class SpeedActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         applyKeepAwake(prefs.keepAwake)
-        if (locationGranted()) gps.start()
+        if (locationGranted()) gps.start(gpsInterval())
     }
 
     override fun onPause() {
@@ -306,6 +342,7 @@ class SpeedActivity : ComponentActivity() {
         var bgIndex by remember { mutableStateOf(prefs.bgIndex) }
         var bubbleOpacity by remember { mutableStateOf(prefs.bubbleOpacity) }
         var intro by remember { mutableStateOf(prefs.intro) }
+        var batterySaver by remember { mutableStateOf(prefs.batterySaver) }
         var display by remember { mutableStateOf(prefs.display) }
         var names by remember { mutableStateOf(prefs.profileNames()) }
         var newProfile by remember { mutableStateOf(false) }
@@ -566,6 +603,19 @@ class SpeedActivity : ComponentActivity() {
                                     fontSize = 12.sp,
                                     color = p.muted
                                 )
+                                SwitchRow(Lang.tr("Économie de batterie"), batterySaver, p) {
+                                    batterySaver = it
+                                    prefs.batterySaver = it
+                                    if (locationGranted()) {
+                                        gps.stop()
+                                        gps.start(gpsInterval())
+                                    }
+                                }
+                                Text(
+                                    Lang.tr("Le GPS se met à jour moins souvent pour économiser la batterie."),
+                                    fontSize = 12.sp,
+                                    color = p.muted
+                                )
                             }
                         }
 
@@ -785,6 +835,22 @@ class SpeedActivity : ComponentActivity() {
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.fillMaxWidth()
                                 )
+                            }
+                            Bubble(p) {
+                                Text(Lang.tr("Sauvegarde"), fontWeight = FontWeight.Medium)
+                                Text(
+                                    Lang.tr("Enregistre tes réglages dans un fichier, pour les retrouver après une réinstallation ou sur un autre téléphone."),
+                                    fontSize = 12.sp,
+                                    color = p.muted
+                                )
+                                OutlinedButton(
+                                    onClick = { exportSettings.launch("gyrorider-speed-reglages.json") },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) { Text(Lang.tr("Exporter les réglages")) }
+                                OutlinedButton(
+                                    onClick = { importSettings.launch(arrayOf("application/json", "text/plain")) },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) { Text(Lang.tr("Importer les réglages")) }
                             }
                             Surface(
                                 shape = RoundedCornerShape(14.dp),

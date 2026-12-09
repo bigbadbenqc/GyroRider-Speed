@@ -21,12 +21,13 @@ class GpsTracker(context: Context, private val onLocation: (Location) -> Unit) {
         override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
     }
 
+    /** Démarre le GPS ; intervalMs plus long en mode économie de batterie. */
     @SuppressLint("MissingPermission")
-    fun start() {
+    fun start(intervalMs: Long = 1000L) {
         if (running) return
         running = true
         try {
-            manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, listener)
+            manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, intervalMs, 0f, listener)
         } catch (_: Exception) {
             running = false
         }

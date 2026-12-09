@@ -1,0 +1,3 @@
+[submodule "native/shared"]
+	path = native/shared
+	url = https://github.com/bigbadbenqc/gyrorider-shared

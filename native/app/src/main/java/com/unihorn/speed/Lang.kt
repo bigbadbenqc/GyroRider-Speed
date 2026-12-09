@@ -86,5 +86,15 @@ object Lang {
         "Maximum de profils atteint." to "Maximum profiles reached.",
         "Enregistrer le profil" to "Save profile",
         "Introduction au démarrage" to "Startup intro",
+        "Économie de batterie" to "Battery saver",
+        "Le GPS se met à jour moins souvent pour économiser la batterie." to "GPS updates less often to save battery.",
+        "Sauvegarde" to "Backup",
+        "Enregistre tes réglages dans un fichier, pour les retrouver après une réinstallation ou sur un autre téléphone." to "Save your settings to a file, to get them back after a reinstall or on another phone.",
+        "Exporter les réglages" to "Export settings",
+        "Importer les réglages" to "Import settings",
+        "Réglages exportés." to "Settings exported.",
+        "Export impossible." to "Export failed.",
+        "Réglages importés." to "Settings imported.",
+        "Fichier de réglages invalide." to "Invalid settings file.",
     )
 }
