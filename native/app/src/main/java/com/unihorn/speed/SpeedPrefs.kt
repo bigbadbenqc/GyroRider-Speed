@@ -61,6 +61,21 @@ class SpeedPrefs(context: Context) {
         get() = prefs.getInt("bubble", 85).coerceIn(60, 100)
         set(value) = prefs.edit().putInt("bubble", value.coerceIn(60, 100)).apply()
 
+    /** Affichage du compteur : 0 jauge, 1 numérique. */
+    var display: Int
+        get() = prefs.getInt("display", 0).coerceIn(0, 1)
+        set(value) = prefs.edit().putInt("display", value.coerceIn(0, 1)).apply()
+
+    /** Une photo de fond est enregistrée dans le dossier de l'app. */
+    var hasBackground: Boolean
+        get() = prefs.getBoolean("hasBg", false)
+        set(value) = prefs.edit().putBoolean("hasBg", value).apply()
+
+    /** Assombrissement du fond photo, en pourcentage (0 à 80). */
+    var imageDim: Int
+        get() = prefs.getInt("imageDim", 0).coerceIn(0, 80)
+        set(value) = prefs.edit().putInt("imageDim", value.coerceIn(0, 80)).apply()
+
     var en: Boolean
         get() = prefs.getBoolean("en", false)
         set(value) = prefs.edit().putBoolean("en", value).apply()

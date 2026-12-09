@@ -2,7 +2,17 @@ package com.unihorn.speed
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.content.Intent
+import android.graphics.BitmapFactory
 import android.location.Location
+import android.net.Uri
+import android.widget.Toast
+import java.io.File
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asImageBitmap
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.os.Bundle
@@ -103,6 +113,8 @@ private fun palette(dark: Boolean, bgIndex: Int, bubbleAlpha: Float): Palette =
         )
     }
 
+private const val BG_FILE = "speed_bg.jpg"
+
 private enum class Page { COMPTEUR, REGLAGES, INFOS, COMPTEUR_REG, ALERTES, APPARENCE, HISTORIQUE }
 
 class SpeedActivity : ComponentActivity() {
@@ -115,6 +127,11 @@ class SpeedActivity : ComponentActivity() {
     private val tripTick = mutableStateOf(0)
     private var tone: ToneGenerator? = null
     private var lastBeep = 0L
+    private val imageTick = mutableStateOf(0)
+
+    private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) saveBackground(uri)
+    }
 
     private val permissions = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -177,6 +194,32 @@ class SpeedActivity : ComponentActivity() {
         trip.update(loc)
         tripTick.value++
         onSpeed(if (loc.hasSpeed()) loc.speed else null)
+    }
+
+    private fun saveBackground(uri: Uri) {
+        try {
+            contentResolver.openInputStream(uri)?.use { input ->
+                File(filesDir, BG_FILE).outputStream().use { input.copyTo(it) }
+            }
+            prefs.hasBackground = true
+            imageTick.value++
+        } catch (_: Exception) {
+            Toast.makeText(this, Lang.tr("Image impossible à charger."), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun removeBackground() {
+        File(filesDir, BG_FILE).delete()
+        prefs.hasBackground = false
+        imageTick.value++
+    }
+
+    private fun loadBackground(): ImageBitmap? {
+        if (!prefs.hasBackground) return null
+        val file = File(filesDir, BG_FILE)
+        if (!file.exists()) return null
+        val options = BitmapFactory.Options().apply { inSampleSize = 4 }
+        return BitmapFactory.decodeFile(file.absolutePath, options)?.asImageBitmap()
     }
 
     private fun formatDuration(ms: Long): String {
@@ -252,6 +295,9 @@ class SpeedActivity : ComponentActivity() {
         var en by remember { mutableStateOf(prefs.en) }
         var bgIndex by remember { mutableStateOf(prefs.bgIndex) }
         var bubbleOpacity by remember { mutableStateOf(prefs.bubbleOpacity) }
+        var display by remember { mutableStateOf(prefs.display) }
+        var imageDim by remember { mutableStateOf(prefs.imageDim) }
+        val background = remember(imageTick.value) { loadBackground() }
         Lang.en = en
         val p = palette(dark, bgIndex, bubbleOpacity / 100f)
         val mps = speedMps.value
@@ -268,21 +314,70 @@ class SpeedActivity : ComponentActivity() {
         }
 
         CompositionLocalProvider(LocalContentColor provides p.fg) {
+          Box(modifier = Modifier.fillMaxSize().background(p.bg)) {
+            if (background != null) {
+                Image(
+                    bitmap = background,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+                Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = imageDim / 100f)))
+            }
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(p.bg)
                     .statusBarsPadding()
                     .padding(horizontal = 24.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 if (tabPage) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .background(p.surface, RoundedCornerShape(10.dp))
+                                .border(BorderStroke(1.dp, p.line), RoundedCornerShape(10.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Canvas(modifier = Modifier.size(22.dp)) {
+                                val w = size.width
+                                val h = size.height
+                                val speaker = Path().apply {
+                                    moveTo(w * 0.05f, h * 0.36f)
+                                    lineTo(w * 0.3f, h * 0.36f)
+                                    lineTo(w * 0.55f, h * 0.1f)
+                                    lineTo(w * 0.55f, h * 0.9f)
+                                    lineTo(w * 0.3f, h * 0.64f)
+                                    lineTo(w * 0.05f, h * 0.64f)
+                                    close()
+                                }
+                                drawPath(speaker, color = p.primary)
+                                drawArc(
+                                    color = p.primary,
+                                    startAngle = -45f,
+                                    sweepAngle = 90f,
+                                    useCenter = false,
+                                    topLeft = Offset(w * 0.5f, h * 0.3f),
+                                    size = Size(w * 0.25f, h * 0.4f),
+                                    style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+                                )
+                                drawArc(
+                                    color = p.primary,
+                                    startAngle = -45f,
+                                    sweepAngle = 90f,
+                                    useCenter = false,
+                                    topLeft = Offset(w * 0.4f, h * 0.12f),
+                                    size = Size(w * 0.55f, h * 0.76f),
+                                    style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+                                )
+                            }
+                        }
                         Text(
                             "GyroRider Speed",
                             fontWeight = FontWeight.Bold,
                             fontSize = 17.sp,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).padding(start = 12.dp)
                         )
                         Surface(
                             shape = RoundedCornerShape(10.dp),
@@ -333,19 +428,37 @@ class SpeedActivity : ComponentActivity() {
                                     modifier = Modifier.fillMaxWidth()
                                 )
                             }
-                            Gauge(
-                                fraction = ((shown ?: 0f) / (if (mph) 50f else 80f)).coerceIn(0f, 1f),
-                                over = level >= 0,
-                                p = p
-                            ) {
+                            val number = when {
+                                shown == null -> "--"
+                                display == 1 -> "%.1f".format(shown)
+                                else -> shown.roundToInt().toString()
+                            }
+                            val numberColor = if (level >= 0) p.danger else p.fg
+                            if (display == 1) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text(
-                                        shown?.roundToInt()?.toString() ?: "--",
-                                        fontSize = 80.sp,
+                                        number,
+                                        fontSize = 150.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = if (level >= 0) p.danger else p.fg
+                                        color = numberColor
                                     )
-                                    Text(unit.uppercase(), fontSize = 14.sp, color = p.muted)
+                                    Text(unit.uppercase(), fontSize = 16.sp, color = p.muted)
+                                }
+                            } else {
+                                Gauge(
+                                    fraction = ((shown ?: 0f) / (if (mph) 50f else 80f)).coerceIn(0f, 1f),
+                                    over = level >= 0,
+                                    p = p
+                                ) {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text(
+                                            number,
+                                            fontSize = 80.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = numberColor
+                                        )
+                                        Text(unit.uppercase(), fontSize = 14.sp, color = p.muted)
+                                    }
                                 }
                             }
                             if (level >= 0) {
@@ -399,15 +512,42 @@ class SpeedActivity : ComponentActivity() {
                         Page.COMPTEUR_REG -> {
                             SubHeader(Lang.tr("Compteur"), p) { page = Page.REGLAGES }
                             Bubble(p) {
-                                SwitchRow(Lang.tr("Miles par heure (mph)"), mph, p) {
-                                    mph = it
-                                    prefs.mph = it
+                                Text(Lang.tr("Affichage"), fontWeight = FontWeight.Medium)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                    ChoiceChip(Lang.tr("Jauge"), display == 0, p, Modifier.weight(1f)) {
+                                        display = 0
+                                        prefs.display = 0
+                                    }
+                                    ChoiceChip(Lang.tr("Numérique"), display == 1, p, Modifier.weight(1f)) {
+                                        display = 1
+                                        prefs.display = 1
+                                    }
                                 }
-                                SwitchRow(Lang.tr("Écran allumé"), keepAwake, p) {
+                            }
+                            Bubble(p) {
+                                Text(Lang.tr("Unité"), fontWeight = FontWeight.Medium)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                    ChoiceChip("km/h", !mph, p, Modifier.weight(1f)) {
+                                        mph = false
+                                        prefs.mph = false
+                                    }
+                                    ChoiceChip("mph", mph, p, Modifier.weight(1f)) {
+                                        mph = true
+                                        prefs.mph = true
+                                    }
+                                }
+                            }
+                            Bubble(p) {
+                                SwitchRow(Lang.tr("Garder l'écran allumé"), keepAwake, p) {
                                     keepAwake = it
                                     prefs.keepAwake = it
                                     applyKeepAwake(it)
                                 }
+                                Text(
+                                    Lang.tr("Empêche la mise en veille lorsque l'appareil le permet."),
+                                    fontSize = 12.sp,
+                                    color = p.muted
+                                )
                             }
                         }
 
@@ -545,6 +685,36 @@ class SpeedActivity : ComponentActivity() {
                                     }
                                 }
                             }
+                            Text(Lang.tr("Fond photo").uppercase(), fontSize = 13.sp, color = p.muted)
+                            OutlinedButton(
+                                onClick = { pickImage.launch("image/*") },
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text(Lang.tr("Ajouter une image")) }
+                            if (background != null) {
+                                TextButton(
+                                    onClick = {
+                                        removeBackground()
+                                    }
+                                ) { Text(Lang.tr("Retirer l'image")) }
+                                Bubble(p) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            Lang.tr("Assombrir le fond"),
+                                            fontWeight = FontWeight.Medium,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        Text("$imageDim %", color = p.muted)
+                                    }
+                                    Slider(
+                                        value = imageDim.toFloat(),
+                                        onValueChange = {
+                                            imageDim = it.roundToInt()
+                                            prefs.imageDim = imageDim
+                                        },
+                                        valueRange = 0f..80f
+                                    )
+                                }
+                            }
                             Bubble(p) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
@@ -567,12 +737,45 @@ class SpeedActivity : ComponentActivity() {
 
                         Page.INFOS -> {
                             Bubble(p) {
-                                Text("GyroRider Speed", fontWeight = FontWeight.Bold)
-                                Text(Lang.tr("Version") + " 0.1.0-kotlin", color = p.muted)
+                                Text(
+                                    "GyroRider Speed",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 17.sp,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                Text(
+                                    Lang.tr("Version") + " 0.1.0-kotlin",
+                                    color = p.muted,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
                                 Text(
                                     Lang.tr("Compteur de vitesse GPS pour monoroue, vélo et trottinette."),
-                                    color = p.muted
+                                    color = p.muted,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth()
                                 )
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = p.surface,
+                                border = BorderStroke(1.dp, p.line),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column {
+                                    MenuRow(Lang.tr("Aide"), Lang.tr("Bientôt disponible"), p, false) {
+                                        Toast.makeText(this@SpeedActivity, Lang.tr("Bientôt disponible"), Toast.LENGTH_SHORT).show()
+                                    }
+                                    MenuRow(Lang.tr("Confidentialité"), Lang.tr("Bientôt disponible"), p, false) {
+                                        Toast.makeText(this@SpeedActivity, Lang.tr("Bientôt disponible"), Toast.LENGTH_SHORT).show()
+                                    }
+                                    MenuRow(Lang.tr("Code source"), "GitHub", p, true) {
+                                        startActivity(
+                                            Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/bigbadbenqc/gyrorider-speed"))
+                                        )
+                                    }
+                                }
                             }
                             Bubble(p) {
                                 SwitchRow(Lang.tr("Langue") + " : English", en, p) {
@@ -613,6 +816,7 @@ class SpeedActivity : ComponentActivity() {
                     }
                 }
             }
+          }
         }
     }
 }
