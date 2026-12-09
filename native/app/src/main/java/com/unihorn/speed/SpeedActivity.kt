@@ -26,7 +26,14 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.unit.Dp
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -381,24 +388,7 @@ class SpeedActivity : ComponentActivity() {
                                 .border(BorderStroke(1.dp, p.line), RoundedCornerShape(10.dp)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Canvas(modifier = Modifier.size(26.dp)) {
-                                val k = size.width / 64f
-                                fun pt(x: Float, y: Float) = Offset(x * k, y * k)
-                                val stroke = 3.5f * k
-                                // Arc gris (270°) puis partie colorée, comme le logo de la maquette.
-                                drawArc(
-                                    color = p.line, startAngle = 135f, sweepAngle = 270f, useCenter = false,
-                                    topLeft = pt(8f, 16f), size = Size(48f * k, 48f * k),
-                                    style = Stroke(width = stroke, cap = StrokeCap.Round)
-                                )
-                                drawArc(
-                                    color = p.primary, startAngle = 135f, sweepAngle = 154f, useCenter = false,
-                                    topLeft = pt(8f, 16f), size = Size(48f * k, 48f * k),
-                                    style = Stroke(width = stroke, cap = StrokeCap.Round)
-                                )
-                                drawLine(color = p.primary, start = pt(32f, 40f), end = pt(44f, 26f), strokeWidth = 3.2f * k, cap = StrokeCap.Round)
-                                drawCircle(color = p.primary, radius = 3.5f * k, center = pt(32f, 40f))
-                            }
+                            GyroLogo(logoSize = 26.dp, track = p.line, accent = p.primary)
                         }
                         Text(
                             "GyroRider Speed",
@@ -854,8 +844,50 @@ class SpeedActivity : ComponentActivity() {
                     }
                 }
             }
+          var introShown by rememberSaveable { mutableStateOf(true) }
+          LaunchedEffect(Unit) {
+              delay(1400)
+              introShown = false
+          }
+          AnimatedVisibility(
+              visible = introShown,
+              modifier = Modifier.fillMaxSize(),
+              exit = fadeOut(animationSpec = tween(450))
+          ) {
+              SplashPage()
+          }
           }
         }
+    }
+}
+
+/** Page blanche de démarrage avec le logo, comme la maquette. */
+@Composable
+private fun SplashPage() {
+    Box(modifier = Modifier.fillMaxSize().background(Color.White), contentAlignment = Alignment.Center) {
+        GyroLogo(logoSize = 168.dp, track = Color(0xFFCDD3DC), accent = Color(0xFFF5A524))
+    }
+}
+
+/** Logo GyroRider Speed : jauge en arc, partie colorée et aiguille. */
+@Composable
+private fun GyroLogo(logoSize: Dp, track: Color, accent: Color) {
+    Canvas(modifier = Modifier.size(logoSize)) {
+        val k = size.width / 64f
+        fun pt(x: Float, y: Float) = Offset(x * k, y * k)
+        val stroke = 3.5f * k
+        drawArc(
+            color = track, startAngle = 135f, sweepAngle = 270f, useCenter = false,
+            topLeft = pt(8f, 16f), size = Size(48f * k, 48f * k),
+            style = Stroke(width = stroke, cap = StrokeCap.Round)
+        )
+        drawArc(
+            color = accent, startAngle = 135f, sweepAngle = 154f, useCenter = false,
+            topLeft = pt(8f, 16f), size = Size(48f * k, 48f * k),
+            style = Stroke(width = stroke, cap = StrokeCap.Round)
+        )
+        drawLine(color = accent, start = pt(32f, 40f), end = pt(44f, 26f), strokeWidth = 3.2f * k, cap = StrokeCap.Round)
+        drawCircle(color = accent, radius = 3.5f * k, center = pt(32f, 40f))
     }
 }
 
