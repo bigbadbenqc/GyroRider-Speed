@@ -31,7 +31,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.LocalContentColor
@@ -296,6 +299,8 @@ class SpeedActivity : ComponentActivity() {
         var bgIndex by remember { mutableStateOf(prefs.bgIndex) }
         var bubbleOpacity by remember { mutableStateOf(prefs.bubbleOpacity) }
         var display by remember { mutableStateOf(prefs.display) }
+        var names by remember { mutableStateOf(prefs.profileNames()) }
+        var newProfile by remember { mutableStateOf(false) }
         var imageDim by remember { mutableStateOf(prefs.imageDim) }
         val background = remember(imageTick.value) { loadBackground() }
         Lang.en = en
@@ -311,6 +316,42 @@ class SpeedActivity : ComponentActivity() {
 
         BackHandler(enabled = page != Page.COMPTEUR) {
             page = if (page == Page.HISTORIQUE || page == Page.REGLAGES) Page.COMPTEUR else Page.REGLAGES
+        }
+
+        if (newProfile) {
+            var draft by remember { mutableStateOf("") }
+            AlertDialog(
+                onDismissRequest = { newProfile = false },
+                title = { Text(Lang.tr("Nouveau profil")) },
+                text = {
+                    OutlinedTextField(
+                        value = draft,
+                        onValueChange = { draft = it.take(20) },
+                        singleLine = true,
+                        label = { Text(Lang.tr("Nom du profil")) }
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        enabled = draft.isNotBlank(),
+                        onClick = {
+                            val index = prefs.addProfile(draft.trim())
+                            if (index >= 0) {
+                                names = prefs.profileNames()
+                                profile = index
+                                prefs.profile = index
+                                levels = readLevels(index)
+                            } else {
+                                Toast.makeText(this@SpeedActivity, Lang.tr("Maximum de profils atteint."), Toast.LENGTH_SHORT).show()
+                            }
+                            newProfile = false
+                        }
+                    ) { Text(Lang.tr("Créer")) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { newProfile = false }) { Text(Lang.tr("Annuler")) }
+                }
+            )
         }
 
         CompositionLocalProvider(LocalContentColor provides p.fg) {
@@ -340,37 +381,23 @@ class SpeedActivity : ComponentActivity() {
                                 .border(BorderStroke(1.dp, p.line), RoundedCornerShape(10.dp)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Canvas(modifier = Modifier.size(22.dp)) {
-                                val w = size.width
-                                val h = size.height
-                                val speaker = Path().apply {
-                                    moveTo(w * 0.05f, h * 0.36f)
-                                    lineTo(w * 0.3f, h * 0.36f)
-                                    lineTo(w * 0.55f, h * 0.1f)
-                                    lineTo(w * 0.55f, h * 0.9f)
-                                    lineTo(w * 0.3f, h * 0.64f)
-                                    lineTo(w * 0.05f, h * 0.64f)
-                                    close()
-                                }
-                                drawPath(speaker, color = p.primary)
+                            Canvas(modifier = Modifier.size(26.dp)) {
+                                val k = size.width / 64f
+                                fun pt(x: Float, y: Float) = Offset(x * k, y * k)
+                                val stroke = 3.5f * k
+                                // Arc gris (270°) puis partie colorée, comme le logo de la maquette.
                                 drawArc(
-                                    color = p.primary,
-                                    startAngle = -45f,
-                                    sweepAngle = 90f,
-                                    useCenter = false,
-                                    topLeft = Offset(w * 0.5f, h * 0.3f),
-                                    size = Size(w * 0.25f, h * 0.4f),
-                                    style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+                                    color = p.line, startAngle = 135f, sweepAngle = 270f, useCenter = false,
+                                    topLeft = pt(8f, 16f), size = Size(48f * k, 48f * k),
+                                    style = Stroke(width = stroke, cap = StrokeCap.Round)
                                 )
                                 drawArc(
-                                    color = p.primary,
-                                    startAngle = -45f,
-                                    sweepAngle = 90f,
-                                    useCenter = false,
-                                    topLeft = Offset(w * 0.4f, h * 0.12f),
-                                    size = Size(w * 0.55f, h * 0.76f),
-                                    style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+                                    color = p.primary, startAngle = 135f, sweepAngle = 154f, useCenter = false,
+                                    topLeft = pt(8f, 16f), size = Size(48f * k, 48f * k),
+                                    style = Stroke(width = stroke, cap = StrokeCap.Round)
                                 )
+                                drawLine(color = p.primary, start = pt(32f, 40f), end = pt(44f, 26f), strokeWidth = 3.2f * k, cap = StrokeCap.Round)
+                                drawCircle(color = p.primary, radius = 3.5f * k, center = pt(32f, 40f))
                             }
                         }
                         Text(
@@ -566,7 +593,7 @@ class SpeedActivity : ComponentActivity() {
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            Lang.tr(SpeedPrefs.PROFILE_NAMES[profile]),
+                                            Lang.tr(names[profile]),
                                             fontSize = 15.sp,
                                             fontWeight = FontWeight.Medium,
                                             modifier = Modifier.weight(1f)
@@ -575,7 +602,7 @@ class SpeedActivity : ComponentActivity() {
                                     }
                                 }
                                 DropdownMenu(expanded = profileMenu, onDismissRequest = { profileMenu = false }) {
-                                    SpeedPrefs.PROFILE_NAMES.forEachIndexed { index, name ->
+                                    names.forEachIndexed { index, name ->
                                         DropdownMenuItem(
                                             text = { Text(Lang.tr(name)) },
                                             onClick = {
@@ -647,6 +674,17 @@ class SpeedActivity : ComponentActivity() {
                                     prefs.sound = it
                                 }
                             }
+                            Button(
+                                onClick = {
+                                    Toast.makeText(this@SpeedActivity, Lang.tr("Profil enregistré"), Toast.LENGTH_SHORT).show()
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = p.primary, contentColor = p.primaryInk),
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text(Lang.tr("Enregistrer le profil")) }
+                            OutlinedButton(
+                                onClick = { newProfile = true },
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text(Lang.tr("Nouveau profil")) }
                         }
 
                         Page.APPARENCE -> {

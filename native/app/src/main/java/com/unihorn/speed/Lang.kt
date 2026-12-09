@@ -78,5 +78,12 @@ object Lang {
         "Code source" to "Source code",
         "Bientôt disponible" to "Coming soon",
         "Image impossible à charger." to "Could not load the picture.",
+        "Nouveau profil" to "New profile",
+        "Nom du profil" to "Profile name",
+        "Créer" to "Create",
+        "Annuler" to "Cancel",
+        "Profil enregistré" to "Profile saved",
+        "Maximum de profils atteint." to "Maximum profiles reached.",
+        "Enregistrer le profil" to "Save profile",
     )
 }

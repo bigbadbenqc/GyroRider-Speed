@@ -7,9 +7,23 @@ class SpeedPrefs(context: Context) {
     private val prefs = context.getSharedPreferences("speed", Context.MODE_PRIVATE)
 
     companion object {
-        const val PROFILE_COUNT = 3
         const val LEVEL_COUNT = 4
+        const val MAX_PROFILES = 6
         val PROFILE_NAMES = listOf("Monoroue", "Vélo", "Trottinette")
+    }
+
+    /** Noms des profils : les trois par défaut, plus ceux créés par l'utilisateur. */
+    fun profileNames(): List<String> =
+        prefs.getString("names", null)?.split("|")?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() }
+            ?: PROFILE_NAMES
+
+    /** Ajoute un profil et renvoie son index, ou -1 si la limite est atteinte. */
+    fun addProfile(name: String): Int {
+        val current = profileNames().toMutableList()
+        if (current.size >= MAX_PROFILES) return -1
+        current.add(name.replace("|", "/"))
+        prefs.edit().putString("names", current.joinToString("|")).apply()
+        return current.size - 1
     }
 
     /** Miles par heure au lieu de km/h. */
@@ -19,8 +33,8 @@ class SpeedPrefs(context: Context) {
 
     /** Profil de véhicule actif (0 monoroue, 1 vélo, 2 trottinette). */
     var profile: Int
-        get() = prefs.getInt("profile", 0).coerceIn(0, PROFILE_COUNT - 1)
-        set(value) = prefs.edit().putInt("profile", value.coerceIn(0, PROFILE_COUNT - 1)).apply()
+        get() = prefs.getInt("profile", 0).coerceIn(0, profileNames().size - 1)
+        set(value) = prefs.edit().putInt("profile", value.coerceIn(0, profileNames().size - 1)).apply()
 
     /** Vitesse d'un niveau d'alerte du profil, dans l'unité affichée ; 0 = désactivé. */
     fun level(profile: Int, index: Int): Int {
