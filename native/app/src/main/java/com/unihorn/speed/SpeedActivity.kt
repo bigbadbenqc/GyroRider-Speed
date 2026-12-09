@@ -167,6 +167,7 @@ class SpeedActivity : ComponentActivity() {
         var dark by remember { mutableStateOf(prefs.dark) }
         var mph by remember { mutableStateOf(prefs.mph) }
         var limit by remember { mutableStateOf(prefs.limit) }
+        var profile by remember { mutableStateOf(prefs.profile) }
         var alert by remember { mutableStateOf(prefs.alert) }
         var sound by remember { mutableStateOf(prefs.sound) }
         var keepAwake by remember { mutableStateOf(prefs.keepAwake) }
@@ -193,7 +194,10 @@ class SpeedActivity : ComponentActivity() {
                 when (page) {
                     Page.COMPTEUR -> {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                            Text("GyroRider Speed", fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.weight(1f))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("GyroRider Speed", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                                Text(Lang.tr(SpeedPrefs.PROFILE_NAMES[profile]), color = p.muted)
+                            }
                             Pill(Lang.tr("Réglages"), p) { page = Page.REGLAGES }
                         }
                         Column(
@@ -248,6 +252,29 @@ class SpeedActivity : ComponentActivity() {
                     Page.REGLAGES -> {
                         Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                             Header(Lang.tr("Réglages"), p)
+                            Bubble(p) {
+                                Text(Lang.tr("Profil"), fontWeight = FontWeight.Bold)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    SpeedPrefs.PROFILE_NAMES.forEachIndexed { index, name ->
+                                        Surface(
+                                            shape = RoundedCornerShape(50),
+                                            color = if (index == profile) p.primary else p.surface2,
+                                            border = BorderStroke(1.dp, p.line),
+                                            modifier = Modifier.clickable {
+                                                profile = index
+                                                prefs.profile = index
+                                                limit = prefs.limit
+                                            }
+                                        ) {
+                                            Text(
+                                                Lang.tr(name),
+                                                color = if (index == profile) p.primaryInk else p.fg,
+                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                             Bubble(p) {
                                 SwitchRow(Lang.tr("Miles par heure (mph)"), mph, p) {
                                     mph = it

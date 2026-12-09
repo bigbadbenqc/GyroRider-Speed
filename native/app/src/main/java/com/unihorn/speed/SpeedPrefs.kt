@@ -6,15 +6,25 @@ import android.content.Context
 class SpeedPrefs(context: Context) {
     private val prefs = context.getSharedPreferences("speed", Context.MODE_PRIVATE)
 
+    companion object {
+        const val PROFILE_COUNT = 3
+        val PROFILE_NAMES = listOf("Monoroue", "Vélo", "Trottinette")
+    }
+
     /** Miles par heure au lieu de km/h. */
     var mph: Boolean
         get() = prefs.getBoolean("mph", false)
         set(value) = prefs.edit().putBoolean("mph", value).apply()
 
-    /** Limite de vitesse dans l'unité affichée ; 0 = aucune limite. */
+    /** Profil de véhicule actif (0 monoroue, 1 vélo, 2 trottinette). */
+    var profile: Int
+        get() = prefs.getInt("profile", 0).coerceIn(0, PROFILE_COUNT - 1)
+        set(value) = prefs.edit().putInt("profile", value.coerceIn(0, PROFILE_COUNT - 1)).apply()
+
+    /** Limite de vitesse du profil actif dans l'unité affichée ; 0 = aucune limite. */
     var limit: Int
-        get() = prefs.getInt("limit", 0)
-        set(value) = prefs.edit().putInt("limit", value.coerceIn(0, 200)).apply()
+        get() = prefs.getInt("limit$profile", 0)
+        set(value) = prefs.edit().putInt("limit$profile", value.coerceIn(0, 200)).apply()
 
     /** Alerte visuelle quand on dépasse la limite. */
     var alert: Boolean
