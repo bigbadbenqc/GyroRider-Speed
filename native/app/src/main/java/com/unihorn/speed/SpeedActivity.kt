@@ -49,6 +49,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -396,532 +399,534 @@ class SpeedActivity : ComponentActivity() {
             )
         }
 
-        CompositionLocalProvider(LocalContentColor provides p.fg) {
-          Box(modifier = Modifier.fillMaxSize().background(p.bg)) {
-            if (background != null) {
-                Image(
-                    bitmap = background,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-                Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = imageDim / 100f)))
-            }
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .statusBarsPadding()
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                if (tabPage) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .background(p.surface, RoundedCornerShape(10.dp))
-                                .border(BorderStroke(1.dp, p.line), RoundedCornerShape(10.dp)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            GyroLogo(logoSize = 26.dp, track = p.line, accent = p.primary)
-                        }
-                        Text(
-                            "GyroRider Speed",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 17.sp,
-                            modifier = Modifier.weight(1f).padding(start = 12.dp)
-                        )
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = p.surface,
-                            border = BorderStroke(1.dp, p.line),
-                            modifier = Modifier.clickable {
-                                en = !en
-                                prefs.en = en
-                            }
-                        ) {
-                            Text(
-                                if (en) "FR" else "EN",
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                            )
-                        }
-                        Spacer(Modifier.width(8.dp))
-                        Box(
-                            modifier = Modifier.size(44.dp).clip(CircleShape)
-                                .background(p.surface2).border(1.dp, p.line, CircleShape)
-                                .clickable { page = Page.REGLAGES }
-                                .semantics { contentDescription = Lang.tr("Réglages") },
-                            contentAlignment = Alignment.Center
-                        ) { GearIcon(size = 20.dp, color = p.fg) }
-                    }
-                    TabBar(page, p) { page = it }
+        MaterialTheme(colorScheme = speedScheme(p, dark)) {
+            CompositionLocalProvider(LocalContentColor provides p.fg) {
+              Box(modifier = Modifier.fillMaxSize().background(p.bg)) {
+                if (background != null) {
+                    Image(
+                        bitmap = background,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = imageDim / 100f)))
                 }
-
                 Column(
-                    modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .statusBarsPadding()
+                        .padding(horizontal = 24.dp, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    when (page) {
-                        Page.COMPTEUR -> {
-                            if (!granted) {
-                                Bubble(p) {
-                                    Text(Lang.tr("Localisation requise"), fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                                    Text(Lang.tr("Autorise la localisation pour afficher ta vitesse."), color = p.muted)
-                                    Button(onClick = {
-                                        permissions.launch(
-                                            arrayOf(
-                                                Manifest.permission.ACCESS_FINE_LOCATION,
-                                                Manifest.permission.ACCESS_COARSE_LOCATION
-                                            )
-                                        )
-                                    }) { Text(Lang.tr("Autoriser")) }
+                    if (tabPage) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .background(p.surface, RoundedCornerShape(10.dp))
+                                    .border(BorderStroke(1.dp, p.line), RoundedCornerShape(10.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                GyroLogo(logoSize = 26.dp, track = p.line, accent = p.primary)
+                            }
+                            Text(
+                                "GyroRider Speed",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 17.sp,
+                                modifier = Modifier.weight(1f).padding(start = 12.dp)
+                            )
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = p.surface,
+                                border = BorderStroke(1.dp, p.line),
+                                modifier = Modifier.clickable {
+                                    en = !en
+                                    prefs.en = en
                                 }
-                            } else {
+                            ) {
                                 Text(
-                                    if (mps == null) Lang.tr("Recherche du signal GPS…") else Lang.tr("GPS actif"),
-                                    color = p.muted,
+                                    if (en) "FR" else "EN",
                                     fontSize = 13.sp,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.fillMaxWidth()
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                                 )
                             }
-                            val number = when {
-                                shown == null -> "--"
-                                display == 1 -> "%.1f".format(shown)
-                                else -> shown.roundToInt().toString()
-                            }
-                            val numberColor = if (level >= 0) p.danger else p.fg
-                            if (display == 1) {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Spacer(Modifier.width(8.dp))
+                            Box(
+                                modifier = Modifier.size(44.dp).clip(CircleShape)
+                                    .background(p.surface2).border(1.dp, p.line, CircleShape)
+                                    .clickable { page = Page.REGLAGES }
+                                    .semantics { contentDescription = Lang.tr("Réglages") },
+                                contentAlignment = Alignment.Center
+                            ) { GearIcon(size = 20.dp, color = p.fg) }
+                        }
+                        TabBar(page, p) { page = it }
+                    }
+
+                    Column(
+                        modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        when (page) {
+                            Page.COMPTEUR -> {
+                                if (!granted) {
+                                    Bubble(p) {
+                                        Text(Lang.tr("Localisation requise"), fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                                        Text(Lang.tr("Autorise la localisation pour afficher ta vitesse."), color = p.muted)
+                                        Button(onClick = {
+                                            permissions.launch(
+                                                arrayOf(
+                                                    Manifest.permission.ACCESS_FINE_LOCATION,
+                                                    Manifest.permission.ACCESS_COARSE_LOCATION
+                                                )
+                                            )
+                                        }) { Text(Lang.tr("Autoriser")) }
+                                    }
+                                } else {
                                     Text(
-                                        number,
-                                        fontSize = 150.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = numberColor
+                                        if (mps == null) Lang.tr("Recherche du signal GPS…") else Lang.tr("GPS actif"),
+                                        color = p.muted,
+                                        fontSize = 13.sp,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.fillMaxWidth()
                                     )
-                                    Text(unit.uppercase(), fontSize = 16.sp, color = p.muted)
                                 }
-                            } else {
-                                Gauge(
-                                    fraction = ((shown ?: 0f) / (if (mph) 50f else 80f)).coerceIn(0f, 1f),
-                                    over = level >= 0,
-                                    p = p
-                                ) {
+                                val number = when {
+                                    shown == null -> "--"
+                                    display == 1 -> "%.1f".format(shown)
+                                    else -> shown.roundToInt().toString()
+                                }
+                                val numberColor = if (level >= 0) p.danger else p.fg
+                                if (display == 1) {
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                         Text(
                                             number,
-                                            fontSize = 80.sp,
+                                            fontSize = 150.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             color = numberColor
                                         )
-                                        Text(unit.uppercase(), fontSize = 14.sp, color = p.muted)
+                                        Text(unit.uppercase(), fontSize = 16.sp, color = p.muted)
+                                    }
+                                } else {
+                                    Gauge(
+                                        fraction = ((shown ?: 0f) / (if (mph) 50f else 80f)).coerceIn(0f, 1f),
+                                        over = level >= 0,
+                                        p = p
+                                    ) {
+                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text(
+                                                number,
+                                                fontSize = 80.sp,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = numberColor
+                                            )
+                                            Text(unit.uppercase(), fontSize = 14.sp, color = p.muted)
+                                        }
                                     }
                                 }
+                                if (level >= 0) {
+                                    Text(
+                                        Lang.tr("Niveau") + " ${level + 1} " + Lang.tr("dépassé"),
+                                        color = p.danger,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                                val dist = if (mph) trip.distanceM / 1609.344 else trip.distanceM / 1000.0
+                                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                                    StatCard(Lang.tr("Max"), "%.0f %s".format(toDisplay(trip.maxMps, mph), unit), p, Modifier.weight(1f))
+                                    StatCard(Lang.tr("Moyenne"), "%.0f %s".format(toDisplay(trip.avgMps(), mph), unit), p, Modifier.weight(1f))
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                                    StatCard(Lang.tr("Distance"), "%.2f %s".format(dist, if (mph) "mi" else "km"), p, Modifier.weight(1f))
+                                    StatCard(Lang.tr("Durée"), formatDuration(trip.elapsedMs()), p, Modifier.weight(1f))
+                                }
+                                TextButton(onClick = { page = Page.HISTORIQUE }) {
+                                    Text(Lang.tr("Historique des trajets"))
+                                }
+                                OutlinedButton(onClick = { resetTrip() }, modifier = Modifier.fillMaxWidth()) {
+                                    Text(Lang.tr("Réinitialiser"))
+                                }
                             }
-                            if (level >= 0) {
-                                Text(
-                                    Lang.tr("Niveau") + " ${level + 1} " + Lang.tr("dépassé"),
-                                    color = p.danger,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
-                            val dist = if (mph) trip.distanceM / 1609.344 else trip.distanceM / 1000.0
-                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                                StatCard(Lang.tr("Max"), "%.0f %s".format(toDisplay(trip.maxMps, mph), unit), p, Modifier.weight(1f))
-                                StatCard(Lang.tr("Moyenne"), "%.0f %s".format(toDisplay(trip.avgMps(), mph), unit), p, Modifier.weight(1f))
-                            }
-                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                                StatCard(Lang.tr("Distance"), "%.2f %s".format(dist, if (mph) "mi" else "km"), p, Modifier.weight(1f))
-                                StatCard(Lang.tr("Durée"), formatDuration(trip.elapsedMs()), p, Modifier.weight(1f))
-                            }
-                            TextButton(onClick = { page = Page.HISTORIQUE }) {
-                                Text(Lang.tr("Historique des trajets"))
-                            }
-                            OutlinedButton(onClick = { resetTrip() }, modifier = Modifier.fillMaxWidth()) {
-                                Text(Lang.tr("Réinitialiser"))
-                            }
-                        }
 
-                        Page.REGLAGES -> {
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                                Bubble(p, onClick = { page = Page.COMPTEUR_REG }) {
-                                    RowTitle(Lang.tr("Compteur"), Lang.tr("Affichage, unité, écran allumé"), p) { Pictogram(1, 22.dp, p.primary) }
-                                }
-                                Bubble(p, onClick = { page = Page.ALERTES }) {
-                                    RowTitle(Lang.tr("Alertes"), Lang.tr("Profils et vitesses d'alerte"), p) { Pictogram(2, 22.dp, p.primary) }
-                                }
-                                Bubble(p, onClick = { page = Page.APPARENCE }) {
-                                    RowTitle(Lang.tr("Apparence"), Lang.tr("Fond, couleurs, transparence"), p) { Pictogram(6, 22.dp, p.primary) }
-                                }
-                                Bubble(p, onClick = { page = Page.INFOS }) {
-                                    RowTitle(Lang.tr("Infos"), Lang.tr("Version et aide"), p) { Pictogram(8, 22.dp, p.primary) }
+                            Page.REGLAGES -> {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                    Bubble(p, onClick = { page = Page.COMPTEUR_REG }) {
+                                        RowTitle(Lang.tr("Compteur"), Lang.tr("Affichage, unité, écran allumé"), p) { Pictogram(1, 22.dp, p.primary) }
+                                    }
+                                    Bubble(p, onClick = { page = Page.ALERTES }) {
+                                        RowTitle(Lang.tr("Alertes"), Lang.tr("Profils et vitesses d'alerte"), p) { Pictogram(2, 22.dp, p.primary) }
+                                    }
+                                    Bubble(p, onClick = { page = Page.APPARENCE }) {
+                                        RowTitle(Lang.tr("Apparence"), Lang.tr("Fond, couleurs, transparence"), p) { Pictogram(6, 22.dp, p.primary) }
+                                    }
+                                    Bubble(p, onClick = { page = Page.INFOS }) {
+                                        RowTitle(Lang.tr("Infos"), Lang.tr("Version et aide"), p) { Pictogram(8, 22.dp, p.primary) }
+                                    }
                                 }
                             }
-                        }
 
-                        Page.COMPTEUR_REG -> {
-                            SubHeader(Lang.tr("Compteur"), p) { page = Page.REGLAGES }
-                            Bubble(p) {
-                                Text(Lang.tr("Affichage"), fontWeight = FontWeight.Medium)
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                                    ChoiceChip(Lang.tr("Jauge"), display == 0, p, Modifier.weight(1f)) {
-                                        display = 0
-                                        prefs.display = 0
-                                    }
-                                    ChoiceChip(Lang.tr("Numérique"), display == 1, p, Modifier.weight(1f)) {
-                                        display = 1
-                                        prefs.display = 1
-                                    }
-                                }
-                            }
-                            Bubble(p) {
-                                Text(Lang.tr("Unité"), fontWeight = FontWeight.Medium)
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                                    ChoiceChip("km/h", !mph, p, Modifier.weight(1f)) {
-                                        mph = false
-                                        prefs.mph = false
-                                    }
-                                    ChoiceChip("mph", mph, p, Modifier.weight(1f)) {
-                                        mph = true
-                                        prefs.mph = true
+                            Page.COMPTEUR_REG -> {
+                                SubHeader(Lang.tr("Compteur"), p) { page = Page.REGLAGES }
+                                Bubble(p) {
+                                    Text(Lang.tr("Affichage"), fontWeight = FontWeight.Medium)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                        ChoiceChip(Lang.tr("Jauge"), display == 0, p, Modifier.weight(1f)) {
+                                            display = 0
+                                            prefs.display = 0
+                                        }
+                                        ChoiceChip(Lang.tr("Numérique"), display == 1, p, Modifier.weight(1f)) {
+                                            display = 1
+                                            prefs.display = 1
+                                        }
                                     }
                                 }
+                                Bubble(p) {
+                                    Text(Lang.tr("Unité"), fontWeight = FontWeight.Medium)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                        ChoiceChip("km/h", !mph, p, Modifier.weight(1f)) {
+                                            mph = false
+                                            prefs.mph = false
+                                        }
+                                        ChoiceChip("mph", mph, p, Modifier.weight(1f)) {
+                                            mph = true
+                                            prefs.mph = true
+                                        }
+                                    }
+                                }
+                                Bubble(p) {
+                                    SwitchRow(Lang.tr("Garder l'écran allumé"), keepAwake, p) {
+                                        keepAwake = it
+                                        prefs.keepAwake = it
+                                        applyKeepAwake(it)
+                                    }
+                                    Text(
+                                        Lang.tr("Empêche la mise en veille lorsque l'appareil le permet."),
+                                        fontSize = 12.sp,
+                                        color = p.muted
+                                    )
+                                    SwitchRow(Lang.tr("Économie de batterie"), batterySaver, p) {
+                                        batterySaver = it
+                                        prefs.batterySaver = it
+                                        if (locationGranted()) {
+                                            gps.stop()
+                                            gps.start(gpsInterval())
+                                        }
+                                    }
+                                    Text(
+                                        Lang.tr("Le GPS se met à jour moins souvent pour économiser la batterie."),
+                                        fontSize = 12.sp,
+                                        color = p.muted
+                                    )
+                                }
                             }
-                            Bubble(p) {
-                                SwitchRow(Lang.tr("Garder l'écran allumé"), keepAwake, p) {
-                                    keepAwake = it
-                                    prefs.keepAwake = it
-                                    applyKeepAwake(it)
+
+                            Page.ALERTES -> {
+                                SubHeader(Lang.tr("Alertes de vitesse"), p) { page = Page.REGLAGES }
+                                Text(Lang.tr("Profil actif").uppercase(), fontSize = 13.sp, color = p.muted)
+                                Box(modifier = Modifier.fillMaxWidth()) {
+                                    Surface(
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = p.surface,
+                                        border = BorderStroke(1.dp, p.line),
+                                        modifier = Modifier.fillMaxWidth().clickable { profileMenu = true }
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(16.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                Lang.tr(names[profile]),
+                                                fontSize = 15.sp,
+                                                fontWeight = FontWeight.Medium,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                            Text("▾", color = p.muted)
+                                        }
+                                    }
+                                    DropdownMenu(expanded = profileMenu, onDismissRequest = { profileMenu = false }) {
+                                        names.forEachIndexed { index, name ->
+                                            DropdownMenuItem(
+                                                text = { Text(Lang.tr(name)) },
+                                                onClick = {
+                                                    profile = index
+                                                    prefs.profile = index
+                                                    levels = readLevels(index)
+                                                    profileMenu = false
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+                                Text(Lang.tr("Vitesses d'alerte").uppercase(), fontSize = 13.sp, color = p.muted)
+                                Bubble(p) {
+                                    levels.forEachIndexed { index, value ->
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(26.dp)
+                                                    .background(if (value > 0) p.primary else p.surface2, CircleShape),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text(
+                                                    "${index + 1}",
+                                                    fontSize = 12.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = if (value > 0) p.primaryInk else p.fg
+                                                )
+                                            }
+                                            Text(
+                                                "${Lang.tr("Niveau")} ${index + 1}",
+                                                fontSize = 15.sp,
+                                                fontWeight = FontWeight.Medium,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                            Text(
+                                                if (value > 0) "$value $unit" else Lang.tr("Désactivé"),
+                                                fontSize = 15.sp,
+                                                color = if (value > 0) p.fg else p.muted
+                                            )
+                                            OutlinedButton(
+                                                onClick = { levels = adjustLevel(levels, index, -5, profile) },
+                                                contentPadding = PaddingValues(0.dp),
+                                                modifier = Modifier.size(width = 40.dp, height = 36.dp)
+                                            ) { Text("−") }
+                                            OutlinedButton(
+                                                onClick = { levels = adjustLevel(levels, index, 5, profile) },
+                                                contentPadding = PaddingValues(0.dp),
+                                                modifier = Modifier.size(width = 40.dp, height = 36.dp)
+                                            ) { Text("+") }
+                                        }
+                                    }
                                 }
                                 Text(
-                                    Lang.tr("Empêche la mise en veille lorsque l'appareil le permet."),
+                                    Lang.tr("Laisse un niveau vide pour le désactiver. Chaque niveau joue son propre son. Les niveaux doivent augmenter : 1 < 2 < 3 < 4."),
                                     fontSize = 12.sp,
                                     color = p.muted
                                 )
-                                SwitchRow(Lang.tr("Économie de batterie"), batterySaver, p) {
-                                    batterySaver = it
-                                    prefs.batterySaver = it
-                                    if (locationGranted()) {
-                                        gps.stop()
-                                        gps.start(gpsInterval())
+                                Bubble(p) {
+                                    SwitchRow(Lang.tr("Alerte de dépassement"), alert, p) {
+                                        alert = it
+                                        prefs.alert = it
+                                    }
+                                    SwitchRow(Lang.tr("Son d'alerte"), sound, p) {
+                                        sound = it
+                                        prefs.sound = it
                                     }
                                 }
-                                Text(
-                                    Lang.tr("Le GPS se met à jour moins souvent pour économiser la batterie."),
-                                    fontSize = 12.sp,
-                                    color = p.muted
-                                )
+                                Button(
+                                    onClick = {
+                                        Toast.makeText(this@SpeedActivity, Lang.tr("Profil enregistré"), Toast.LENGTH_SHORT).show()
+                                    },
+                                    colors = ButtonDefaults.buttonColors(containerColor = p.primary, contentColor = p.primaryInk),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) { Text(Lang.tr("Enregistrer le profil")) }
+                                OutlinedButton(
+                                    onClick = { newProfile = true },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) { Text(Lang.tr("Nouveau profil")) }
                             }
-                        }
 
-                        Page.ALERTES -> {
-                            SubHeader(Lang.tr("Alertes de vitesse"), p) { page = Page.REGLAGES }
-                            Text(Lang.tr("Profil actif").uppercase(), fontSize = 13.sp, color = p.muted)
-                            Box(modifier = Modifier.fillMaxWidth()) {
+                            Page.APPARENCE -> {
+                                SubHeader(Lang.tr("Apparence"), p) { page = Page.REGLAGES }
+                                Text(Lang.tr("Thème").uppercase(), fontSize = 13.sp, color = p.muted)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                    ChoiceChip(Lang.tr("Clair"), !dark, p, Modifier.weight(1f)) {
+                                        dark = false
+                                        prefs.dark = false
+                                    }
+                                    ChoiceChip(Lang.tr("Sombre"), dark, p, Modifier.weight(1f)) {
+                                        dark = true
+                                        prefs.dark = true
+                                    }
+                                }
+                                Text(Lang.tr("Fond (thème clair)").uppercase(), fontSize = 13.sp, color = p.muted)
+                                for (row in 0 until 2) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                                        for (col in 0 until 4) {
+                                            val index = row * 4 + col
+                                            val selected = bgIndex == index
+                                            Box(
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .aspectRatio(1f)
+                                                    .background(Color(BACKGROUNDS[index]), RoundedCornerShape(12.dp))
+                                                    .border(
+                                                        BorderStroke(if (selected) 2.dp else 1.dp, if (selected) p.primary else p.line),
+                                                        RoundedCornerShape(12.dp)
+                                                    )
+                                                    .clickable {
+                                                        bgIndex = index
+                                                        prefs.bgIndex = index
+                                                    }
+                                            )
+                                        }
+                                    }
+                                }
+                                Text(Lang.tr("Fond photo").uppercase(), fontSize = 13.sp, color = p.muted)
+                                OutlinedButton(
+                                    onClick = { pickImage.launch("image/*") },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) { Text(Lang.tr("Ajouter une image")) }
+                                if (background != null) {
+                                    TextButton(
+                                        onClick = {
+                                            removeBackground()
+                                        }
+                                    ) { Text(Lang.tr("Retirer l'image")) }
+                                    Bubble(p) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(
+                                                Lang.tr("Assombrir le fond"),
+                                                fontWeight = FontWeight.Medium,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                            Text("$imageDim %", color = p.muted)
+                                        }
+                                        Slider(
+                                            value = imageDim.toFloat(),
+                                            onValueChange = {
+                                                imageDim = it.roundToInt()
+                                                prefs.imageDim = imageDim
+                                            },
+                                            valueRange = 0f..80f
+                                        )
+                                    }
+                                }
+                                Bubble(p) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            Lang.tr("Opacité des bulles"),
+                                            fontWeight = FontWeight.Medium,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        Text("$bubbleOpacity %", color = p.muted)
+                                    }
+                                    Slider(
+                                        value = bubbleOpacity.toFloat(),
+                                        onValueChange = {
+                                            bubbleOpacity = it.roundToInt()
+                                            prefs.bubbleOpacity = bubbleOpacity
+                                        },
+                                        valueRange = 60f..100f
+                                    )
+                                }
+                            }
+
+                            Page.INFOS -> {
+                                Bubble(p) {
+                                    Text(
+                                        "GyroRider Speed",
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 17.sp,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                    Text(
+                                        Lang.tr("Version") + " 0.1.0-kotlin",
+                                        color = p.muted,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                    Text(
+                                        Lang.tr("Compteur de vitesse GPS pour monoroue, vélo et trottinette."),
+                                        color = p.muted,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
+                                Bubble(p) {
+                                    Text(Lang.tr("Sauvegarde"), fontWeight = FontWeight.Medium)
+                                    Text(
+                                        Lang.tr("Enregistre tes réglages dans un fichier, pour les retrouver après une réinstallation ou sur un autre téléphone."),
+                                        fontSize = 12.sp,
+                                        color = p.muted
+                                    )
+                                    OutlinedButton(
+                                        onClick = { exportSettings.launch("gyrorider-speed-reglages.json") },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) { Text(Lang.tr("Exporter les réglages")) }
+                                    OutlinedButton(
+                                        onClick = { importSettings.launch(arrayOf("application/json", "text/plain")) },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) { Text(Lang.tr("Importer les réglages")) }
+                                }
                                 Surface(
                                     shape = RoundedCornerShape(14.dp),
                                     color = p.surface,
                                     border = BorderStroke(1.dp, p.line),
-                                    modifier = Modifier.fillMaxWidth().clickable { profileMenu = true }
+                                    modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Row(
-                                        modifier = Modifier.padding(16.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            Lang.tr(names[profile]),
-                                            fontSize = 15.sp,
-                                            fontWeight = FontWeight.Medium,
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                        Text("▾", color = p.muted)
-                                    }
-                                }
-                                DropdownMenu(expanded = profileMenu, onDismissRequest = { profileMenu = false }) {
-                                    names.forEachIndexed { index, name ->
-                                        DropdownMenuItem(
-                                            text = { Text(Lang.tr(name)) },
-                                            onClick = {
-                                                profile = index
-                                                prefs.profile = index
-                                                levels = readLevels(index)
-                                                profileMenu = false
-                                            }
-                                        )
-                                    }
-                                }
-                            }
-                            Text(Lang.tr("Vitesses d'alerte").uppercase(), fontSize = 13.sp, color = p.muted)
-                            Bubble(p) {
-                                levels.forEachIndexed { index, value ->
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(26.dp)
-                                                .background(if (value > 0) p.primary else p.surface2, CircleShape),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Text(
-                                                "${index + 1}",
-                                                fontSize = 12.sp,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = if (value > 0) p.primaryInk else p.fg
+                                    Column {
+                                        MenuRow(Lang.tr("Aide"), Lang.tr("Bientôt disponible"), p, false) {
+                                            Toast.makeText(this@SpeedActivity, Lang.tr("Bientôt disponible"), Toast.LENGTH_SHORT).show()
+                                        }
+                                        MenuRow(Lang.tr("Confidentialité"), Lang.tr("Bientôt disponible"), p, false) {
+                                            Toast.makeText(this@SpeedActivity, Lang.tr("Bientôt disponible"), Toast.LENGTH_SHORT).show()
+                                        }
+                                        MenuRow(Lang.tr("Code source"), "GitHub", p, true) {
+                                            startActivity(
+                                                Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/bigbadbenqc/gyrorider-speed"))
                                             )
                                         }
-                                        Text(
-                                            "${Lang.tr("Niveau")} ${index + 1}",
-                                            fontSize = 15.sp,
-                                            fontWeight = FontWeight.Medium,
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                        Text(
-                                            if (value > 0) "$value $unit" else Lang.tr("Désactivé"),
-                                            fontSize = 15.sp,
-                                            color = if (value > 0) p.fg else p.muted
-                                        )
-                                        OutlinedButton(
-                                            onClick = { levels = adjustLevel(levels, index, -5, profile) },
-                                            contentPadding = PaddingValues(0.dp),
-                                            modifier = Modifier.size(width = 40.dp, height = 36.dp)
-                                        ) { Text("−") }
-                                        OutlinedButton(
-                                            onClick = { levels = adjustLevel(levels, index, 5, profile) },
-                                            contentPadding = PaddingValues(0.dp),
-                                            modifier = Modifier.size(width = 40.dp, height = 36.dp)
-                                        ) { Text("+") }
                                     }
                                 }
-                            }
-                            Text(
-                                Lang.tr("Laisse un niveau vide pour le désactiver. Chaque niveau joue son propre son. Les niveaux doivent augmenter : 1 < 2 < 3 < 4."),
-                                fontSize = 12.sp,
-                                color = p.muted
-                            )
-                            Bubble(p) {
-                                SwitchRow(Lang.tr("Alerte de dépassement"), alert, p) {
-                                    alert = it
-                                    prefs.alert = it
-                                }
-                                SwitchRow(Lang.tr("Son d'alerte"), sound, p) {
-                                    sound = it
-                                    prefs.sound = it
-                                }
-                            }
-                            Button(
-                                onClick = {
-                                    Toast.makeText(this@SpeedActivity, Lang.tr("Profil enregistré"), Toast.LENGTH_SHORT).show()
-                                },
-                                colors = ButtonDefaults.buttonColors(containerColor = p.primary, contentColor = p.primaryInk),
-                                modifier = Modifier.fillMaxWidth()
-                            ) { Text(Lang.tr("Enregistrer le profil")) }
-                            OutlinedButton(
-                                onClick = { newProfile = true },
-                                modifier = Modifier.fillMaxWidth()
-                            ) { Text(Lang.tr("Nouveau profil")) }
-                        }
-
-                        Page.APPARENCE -> {
-                            SubHeader(Lang.tr("Apparence"), p) { page = Page.REGLAGES }
-                            Text(Lang.tr("Thème").uppercase(), fontSize = 13.sp, color = p.muted)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                                ChoiceChip(Lang.tr("Clair"), !dark, p, Modifier.weight(1f)) {
-                                    dark = false
-                                    prefs.dark = false
-                                }
-                                ChoiceChip(Lang.tr("Sombre"), dark, p, Modifier.weight(1f)) {
-                                    dark = true
-                                    prefs.dark = true
-                                }
-                            }
-                            Text(Lang.tr("Fond (thème clair)").uppercase(), fontSize = 13.sp, color = p.muted)
-                            for (row in 0 until 2) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                                    for (col in 0 until 4) {
-                                        val index = row * 4 + col
-                                        val selected = bgIndex == index
-                                        Box(
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .aspectRatio(1f)
-                                                .background(Color(BACKGROUNDS[index]), RoundedCornerShape(12.dp))
-                                                .border(
-                                                    BorderStroke(if (selected) 2.dp else 1.dp, if (selected) p.primary else p.line),
-                                                    RoundedCornerShape(12.dp)
-                                                )
-                                                .clickable {
-                                                    bgIndex = index
-                                                    prefs.bgIndex = index
-                                                }
-                                        )
-                                    }
-                                }
-                            }
-                            Text(Lang.tr("Fond photo").uppercase(), fontSize = 13.sp, color = p.muted)
-                            OutlinedButton(
-                                onClick = { pickImage.launch("image/*") },
-                                modifier = Modifier.fillMaxWidth()
-                            ) { Text(Lang.tr("Ajouter une image")) }
-                            if (background != null) {
-                                TextButton(
-                                    onClick = {
-                                        removeBackground()
-                                    }
-                                ) { Text(Lang.tr("Retirer l'image")) }
                                 Bubble(p) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(
-                                            Lang.tr("Assombrir le fond"),
-                                            fontWeight = FontWeight.Medium,
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                        Text("$imageDim %", color = p.muted)
+                                    SwitchRow(Lang.tr("Introduction au démarrage"), intro, p) {
+                                        intro = it
+                                        prefs.intro = it
                                     }
-                                    Slider(
-                                        value = imageDim.toFloat(),
-                                        onValueChange = {
-                                            imageDim = it.roundToInt()
-                                            prefs.imageDim = imageDim
+                                }
+                            }
+
+                            Page.HISTORIQUE -> {
+                                SubHeader(Lang.tr("Historique"), p) { page = Page.COMPTEUR }
+                                val entries = history.all()
+                                if (entries.isEmpty()) {
+                                    Text(Lang.tr("Aucun trajet enregistré"), color = p.muted)
+                                }
+                                entries.forEach { e ->
+                                    Bubble(p) {
+                                        Text(
+                                            SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()).format(Date(e.date)),
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        val dist = if (mph) e.distanceM / 1609.344 else e.distanceM / 1000.0
+                                        Text(Lang.tr("Distance") + " : " + "%.2f".format(dist) + " " + (if (mph) "mi" else "km"))
+                                        Text(Lang.tr("Vitesse max") + " : " + "%.0f".format(toDisplay(e.maxMps, mph)) + " " + unit)
+                                        Text(Lang.tr("Temps") + " : " + formatDuration(e.elapsedMs))
+                                    }
+                                }
+                                if (entries.isNotEmpty()) {
+                                    OutlinedButton(
+                                        onClick = {
+                                            history.clear()
+                                            tripTick.value++
                                         },
-                                        valueRange = 0f..80f
-                                    )
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) { Text(Lang.tr("Effacer l'historique")) }
                                 }
-                            }
-                            Bubble(p) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        Lang.tr("Opacité des bulles"),
-                                        fontWeight = FontWeight.Medium,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    Text("$bubbleOpacity %", color = p.muted)
-                                }
-                                Slider(
-                                    value = bubbleOpacity.toFloat(),
-                                    onValueChange = {
-                                        bubbleOpacity = it.roundToInt()
-                                        prefs.bubbleOpacity = bubbleOpacity
-                                    },
-                                    valueRange = 60f..100f
-                                )
-                            }
-                        }
-
-                        Page.INFOS -> {
-                            Bubble(p) {
-                                Text(
-                                    "GyroRider Speed",
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 17.sp,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                                Text(
-                                    Lang.tr("Version") + " 0.1.0-kotlin",
-                                    color = p.muted,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                                Text(
-                                    Lang.tr("Compteur de vitesse GPS pour monoroue, vélo et trottinette."),
-                                    color = p.muted,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-                            Bubble(p) {
-                                Text(Lang.tr("Sauvegarde"), fontWeight = FontWeight.Medium)
-                                Text(
-                                    Lang.tr("Enregistre tes réglages dans un fichier, pour les retrouver après une réinstallation ou sur un autre téléphone."),
-                                    fontSize = 12.sp,
-                                    color = p.muted
-                                )
-                                OutlinedButton(
-                                    onClick = { exportSettings.launch("gyrorider-speed-reglages.json") },
-                                    modifier = Modifier.fillMaxWidth()
-                                ) { Text(Lang.tr("Exporter les réglages")) }
-                                OutlinedButton(
-                                    onClick = { importSettings.launch(arrayOf("application/json", "text/plain")) },
-                                    modifier = Modifier.fillMaxWidth()
-                                ) { Text(Lang.tr("Importer les réglages")) }
-                            }
-                            Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = p.surface,
-                                border = BorderStroke(1.dp, p.line),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Column {
-                                    MenuRow(Lang.tr("Aide"), Lang.tr("Bientôt disponible"), p, false) {
-                                        Toast.makeText(this@SpeedActivity, Lang.tr("Bientôt disponible"), Toast.LENGTH_SHORT).show()
-                                    }
-                                    MenuRow(Lang.tr("Confidentialité"), Lang.tr("Bientôt disponible"), p, false) {
-                                        Toast.makeText(this@SpeedActivity, Lang.tr("Bientôt disponible"), Toast.LENGTH_SHORT).show()
-                                    }
-                                    MenuRow(Lang.tr("Code source"), "GitHub", p, true) {
-                                        startActivity(
-                                            Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/bigbadbenqc/gyrorider-speed"))
-                                        )
-                                    }
-                                }
-                            }
-                            Bubble(p) {
-                                SwitchRow(Lang.tr("Introduction au démarrage"), intro, p) {
-                                    intro = it
-                                    prefs.intro = it
-                                }
-                            }
-                        }
-
-                        Page.HISTORIQUE -> {
-                            SubHeader(Lang.tr("Historique"), p) { page = Page.COMPTEUR }
-                            val entries = history.all()
-                            if (entries.isEmpty()) {
-                                Text(Lang.tr("Aucun trajet enregistré"), color = p.muted)
-                            }
-                            entries.forEach { e ->
-                                Bubble(p) {
-                                    Text(
-                                        SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()).format(Date(e.date)),
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    val dist = if (mph) e.distanceM / 1609.344 else e.distanceM / 1000.0
-                                    Text(Lang.tr("Distance") + " : " + "%.2f".format(dist) + " " + (if (mph) "mi" else "km"))
-                                    Text(Lang.tr("Vitesse max") + " : " + "%.0f".format(toDisplay(e.maxMps, mph)) + " " + unit)
-                                    Text(Lang.tr("Temps") + " : " + formatDuration(e.elapsedMs))
-                                }
-                            }
-                            if (entries.isNotEmpty()) {
-                                OutlinedButton(
-                                    onClick = {
-                                        history.clear()
-                                        tripTick.value++
-                                    },
-                                    modifier = Modifier.fillMaxWidth()
-                                ) { Text(Lang.tr("Effacer l'historique")) }
                             }
                         }
                     }
                 }
+              var introShown by rememberSaveable { mutableStateOf(prefs.intro) }
+              LaunchedEffect(Unit) {
+                  delay(1400)
+                  introShown = false
+              }
+              AnimatedVisibility(
+                  visible = introShown,
+                  modifier = Modifier.fillMaxSize(),
+                  exit = fadeOut(animationSpec = tween(450))
+              ) {
+                  SplashPage()
+              }
+              }
             }
-          var introShown by rememberSaveable { mutableStateOf(prefs.intro) }
-          LaunchedEffect(Unit) {
-              delay(1400)
-              introShown = false
-          }
-          AnimatedVisibility(
-              visible = introShown,
-              modifier = Modifier.fillMaxSize(),
-              exit = fadeOut(animationSpec = tween(450))
-          ) {
-              SplashPage()
-          }
-          }
         }
     }
 }
@@ -1057,3 +1062,15 @@ private fun RowTitle(title: String, subtitle: String, p: Palette, icon: (@Compos
         }
     }
 }
+
+/** Schéma Material comme dans Horn : mêmes couleurs que le fond, les bulles et le texte. */
+private fun speedScheme(p: Palette, dark: Boolean): ColorScheme =
+    if (dark) darkColorScheme(
+        primary = p.primary, onPrimary = p.primaryInk, background = p.bg, onBackground = p.fg,
+        surface = p.surface, onSurface = p.fg, surfaceVariant = p.surface2,
+        onSurfaceVariant = p.muted, outline = p.line,
+    ) else lightColorScheme(
+        primary = p.primary, onPrimary = p.primaryInk, background = p.bg, onBackground = p.fg,
+        surface = p.surface, onSurface = p.fg, surfaceVariant = p.surface2,
+        onSurfaceVariant = p.muted, outline = p.line,
+    )
