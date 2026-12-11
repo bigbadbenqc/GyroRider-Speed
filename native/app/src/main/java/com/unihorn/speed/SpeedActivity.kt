@@ -48,6 +48,8 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.draw.clip
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -534,25 +536,18 @@ class SpeedActivity : ComponentActivity() {
                         }
 
                         Page.REGLAGES -> {
-                            Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = p.surface,
-                                border = BorderStroke(1.dp, p.line),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Column {
-                                    MenuRow(Lang.tr("Compteur"), Lang.tr("Affichage, unité, écran allumé"), p, false) {
-                                        page = Page.COMPTEUR_REG
-                                    }
-                                    MenuRow(Lang.tr("Alertes"), Lang.tr("Profils et vitesses d'alerte"), p, false) {
-                                        page = Page.ALERTES
-                                    }
-                                    MenuRow(Lang.tr("Apparence"), Lang.tr("Fond, couleurs, transparence"), p, false) {
-                                        page = Page.APPARENCE
-                                    }
-                                    MenuRow(Lang.tr("Infos"), Lang.tr("Version et aide"), p, true) {
-                                        page = Page.INFOS
-                                    }
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                Bubble(p, onClick = { page = Page.COMPTEUR_REG }) {
+                                    RowTitle(Lang.tr("Compteur"), Lang.tr("Affichage, unité, écran allumé"), p) { Pictogram(1, 22.dp, p.primary) }
+                                }
+                                Bubble(p, onClick = { page = Page.ALERTES }) {
+                                    RowTitle(Lang.tr("Alertes"), Lang.tr("Profils et vitesses d'alerte"), p) { Pictogram(2, 22.dp, p.primary) }
+                                }
+                                Bubble(p, onClick = { page = Page.APPARENCE }) {
+                                    RowTitle(Lang.tr("Apparence"), Lang.tr("Fond, couleurs, transparence"), p) { Pictogram(6, 22.dp, p.primary) }
+                                }
+                                Bubble(p, onClick = { page = Page.INFOS }) {
+                                    RowTitle(Lang.tr("Infos"), Lang.tr("Version et aide"), p) { Pictogram(8, 22.dp, p.primary) }
                                 }
                             }
                         }
@@ -866,10 +861,6 @@ class SpeedActivity : ComponentActivity() {
                                 }
                             }
                             Bubble(p) {
-                                SwitchRow(Lang.tr("Langue") + " : English", en, p) {
-                                    en = it
-                                    prefs.en = it
-                                }
                                 SwitchRow(Lang.tr("Introduction au démarrage"), intro, p) {
                                     intro = it
                                     prefs.intro = it
@@ -957,7 +948,7 @@ private fun GyroLogo(logoSize: Dp, track: Color, accent: Color) {
 
 @Composable
 private fun TabBar(current: Page, p: Palette, onPick: (Page) -> Unit) {
-    val tabs = listOf(Page.COMPTEUR to "Compteur", Page.REGLAGES to "Réglages", Page.INFOS to "Infos")
+    val tabs = listOf(Page.COMPTEUR to "Compteur", Page.REGLAGES to "Réglages")
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1036,3 +1027,23 @@ private fun Gauge(fraction: Float, over: Boolean, p: Palette, content: @Composab
     }
 }
 
+/** Rangée de réglages au style de Horn : titre, sous-titre et pictogramme dans un disque. */
+@Composable
+private fun RowTitle(title: String, subtitle: String, p: Palette, icon: (@Composable () -> Unit)? = null) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        if (icon != null) {
+            Box(
+                modifier = Modifier.size(44.dp).clip(CircleShape).background(p.primary.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center
+            ) { icon() }
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(subtitle, color = p.muted)
+        }
+    }
+}
