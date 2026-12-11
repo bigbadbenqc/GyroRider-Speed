@@ -50,6 +50,8 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -445,6 +447,14 @@ class SpeedActivity : ComponentActivity() {
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                             )
                         }
+                        Spacer(Modifier.width(8.dp))
+                        Box(
+                            modifier = Modifier.size(44.dp).clip(CircleShape)
+                                .background(p.surface2).border(1.dp, p.line, CircleShape)
+                                .clickable { page = Page.REGLAGES }
+                                .semantics { contentDescription = Lang.tr("Réglages") },
+                            contentAlignment = Alignment.Center
+                        ) { GearIcon(size = 20.dp, color = p.fg) }
                     }
                     TabBar(page, p) { page = it }
                 }
