@@ -60,6 +60,8 @@ object Lang {
         "Unité" to "Unit",
         "Empêche la mise en veille lorsque l'appareil le permet." to "Prevents sleep when the device allows it.",
         "Fond photo" to "Photo background",
+        "Auto" to "Auto",
+        "Couleur des bulles" to "Bubble colour",
         "Retirer l'image" to "Remove picture",
         "Assombrir le fond" to "Darken background",
         "Confidentialité" to "Privacy",

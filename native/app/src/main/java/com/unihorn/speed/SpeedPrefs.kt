@@ -65,10 +65,10 @@ class SpeedPrefs(context: Context) {
         get() = prefs.getBoolean("dark", false)
         set(value) = prefs.edit().putBoolean("dark", value).apply()
 
-    /** Index du fond clair choisi (0 à 7). */
-    var bgIndex: Int
-        get() = prefs.getInt("bg", 0).coerceIn(0, 7)
-        set(value) = prefs.edit().putInt("bg", value.coerceIn(0, 7)).apply()
+    /** Fond clair choisi : « auto » (thème saisonnier) ou le nom d'un fond, comme dans Horn. */
+    var preset: String
+        get() = prefs.getString("preset", null) ?: "auto"
+        set(value) = prefs.edit().putString("preset", value).apply()
 
     /** Opacité des bulles, en pourcentage (60 à 100). */
     var bubbleOpacity: Int

@@ -90,12 +90,6 @@ import com.unihorn.shared.ui.SubHeader
 import com.unihorn.shared.ui.SwitchRow
 import com.unihorn.shared.SettingsBackup
 
-/** Fonds clairs proposés dans Apparence (mêmes teintes que la maquette). */
-private val BACKGROUNDS = listOf(
-    0xFFF4F5F7, 0xFFFFFFFF, 0xFFF7F3EA, 0xFFE8F0EA,
-    0xFFF3ECE2, 0xFFE6E9EE, 0xFFEEF2F7, 0xFFF6EEF0,
-)
-
 /** Son joué par niveau d'alerte. */
 private val BEEPS = listOf(
     ToneGenerator.TONE_PROP_BEEP,
@@ -104,26 +98,10 @@ private val BEEPS = listOf(
     ToneGenerator.TONE_PROP_NACK,
 )
 
-private fun palette(dark: Boolean, bgIndex: Int, bubbleAlpha: Float): Palette =
-    if (dark) {
-        Palette(
-            bg = Color(0xFF17191D),
-            surface = Color(0xFF22252B).copy(alpha = bubbleAlpha),
-            surface2 = Color(0xFF2A2E35), line = Color(0xFF2F333A),
-            fg = Color(0xFFE9EAEC), muted = Color(0xFF8A8F98),
-            primary = Color(0xFFF5A524), primaryInk = Color(0xFF1C1F24),
-            danger = Color(0xFFE0736B),
-        )
-    } else {
-        Palette(
-            bg = Color(BACKGROUNDS[bgIndex.coerceIn(0, BACKGROUNDS.lastIndex)]),
-            surface = Color(0xFFFFFFFF).copy(alpha = bubbleAlpha),
-            surface2 = Color(0xFFE6E9EE), line = Color(0xFFDDE1E7),
-            fg = Color(0xFF1C1F24), muted = Color(0xFF6B7079),
-            primary = Color(0xFFF5A524), primaryInk = Color(0xFF1C1F24),
-            danger = Color(0xFFB4534B),
-        )
-    }
+private fun palette(dark: Boolean, preset: String, bubbleAlpha: Float): Palette {
+    val base = if (dark) Presets.dark else Presets.palette(if (preset == "auto") seasonalPreset() else preset)
+    return base.copy(surface = base.surface.copy(alpha = bubbleAlpha))
+}
 
 private const val BG_FILE = "speed_bg.jpg"
 
@@ -339,7 +317,7 @@ class SpeedActivity : ComponentActivity() {
         var sound by remember { mutableStateOf(prefs.sound) }
         var keepAwake by remember { mutableStateOf(prefs.keepAwake) }
         var en by remember { mutableStateOf(prefs.en) }
-        var bgIndex by remember { mutableStateOf(prefs.bgIndex) }
+        var presetChoice by remember { mutableStateOf(prefs.preset) }
         var bubbleOpacity by remember { mutableStateOf(prefs.bubbleOpacity) }
         var intro by remember { mutableStateOf(prefs.intro) }
         var batterySaver by remember { mutableStateOf(prefs.batterySaver) }
@@ -349,7 +327,7 @@ class SpeedActivity : ComponentActivity() {
         var imageDim by remember { mutableStateOf(prefs.imageDim) }
         val background = remember(imageTick.value) { loadBackground() }
         Lang.en = en
-        val p = palette(dark, bgIndex, bubbleOpacity / 100f)
+        val p = palette(dark, presetChoice, bubbleOpacity / 100f)
         val mps = speedMps.value
         val granted = hasPermission.value
         @Suppress("UNUSED_VARIABLE")
@@ -743,26 +721,29 @@ class SpeedActivity : ComponentActivity() {
                                         prefs.dark = true
                                     }
                                 }
-                                Text(Lang.tr("Fond (thème clair)").uppercase(), fontSize = 13.sp, color = p.muted)
-                                for (row in 0 until 2) {
+                                Text(Lang.tr("Couleur des bulles").uppercase(), fontSize = 13.sp, color = p.muted)
+                                Presets.names.chunked(4).forEach { rowNames ->
                                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                                        for (col in 0 until 4) {
-                                            val index = row * 4 + col
-                                            val selected = bgIndex == index
+                                        rowNames.forEach { name ->
+                                            val chosen = presetChoice == name
+                                            val swatch = Presets.palette(if (name == "auto") seasonalPreset() else name)
                                             Box(
                                                 modifier = Modifier
                                                     .weight(1f)
                                                     .aspectRatio(1f)
-                                                    .background(Color(BACKGROUNDS[index]), RoundedCornerShape(12.dp))
+                                                    .background(swatch.bg, RoundedCornerShape(12.dp))
                                                     .border(
-                                                        BorderStroke(if (selected) 2.dp else 1.dp, if (selected) p.primary else p.line),
+                                                        BorderStroke(if (chosen) 2.dp else 1.dp, if (chosen) p.primary else p.line),
                                                         RoundedCornerShape(12.dp)
                                                     )
                                                     .clickable {
-                                                        bgIndex = index
-                                                        prefs.bgIndex = index
-                                                    }
-                                            )
+                                                        presetChoice = name
+                                                        prefs.preset = name
+                                                    },
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                if (name == "auto") Text(Lang.tr("Auto"), color = swatch.fg, fontSize = 12.sp)
+                                            }
                                         }
                                     }
                                 }
